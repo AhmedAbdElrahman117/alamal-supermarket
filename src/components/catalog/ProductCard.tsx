@@ -56,10 +56,7 @@ export function ProductCard({ product, layout = "grid" }: ProductCardProps) {
         transition={SPRING_SNAPPY}
         className="glow-card flex flex-col gap-4 rounded-2xl p-3.5 sm:flex-row sm:items-center"
       >
-        <div
-          style={{ viewTransitionName: `product-image-${product.slug}` }}
-          className="relative h-28 w-full shrink-0 overflow-hidden rounded-xl bg-surface-raised sm:h-28 sm:w-36"
-        >
+        <div className="relative h-28 w-full shrink-0 overflow-hidden rounded-xl bg-surface-raised sm:h-28 sm:w-36">
           <TransitionLink href={`/product/${product.slug}`} className="block h-full w-full">
             <Image
               src={product.image_url}
@@ -197,10 +194,7 @@ export function ProductCard({ product, layout = "grid" }: ProductCardProps) {
       transition={SPRING_SNAPPY}
       className="glow-card flex flex-col overflow-hidden rounded-2xl p-2.5"
     >
-      <div
-        style={{ viewTransitionName: `product-image-${product.slug}` }}
-        className="relative aspect-4/3 w-full overflow-hidden rounded-xl bg-surface-raised"
-      >
+      <div className="relative aspect-4/3 w-full overflow-hidden rounded-xl bg-surface-raised">
         <TransitionLink href={`/product/${product.slug}`} className="block h-full w-full">
           <Image
             src={product.image_url}

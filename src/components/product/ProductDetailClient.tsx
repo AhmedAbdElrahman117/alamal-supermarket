@@ -232,10 +232,7 @@ export function ProductDetailClient({
       {/* Product Hero */}
       <section className="grid grid-cols-1 gap-8 rounded-3xl border border-outline bg-surface p-5 sm:p-8 lg:grid-cols-12">
         <div className="lg:col-span-6">
-          <div
-            style={{ viewTransitionName: `product-image-${product.slug}` }}
-            className="relative aspect-4/3 w-full overflow-hidden rounded-2xl bg-surface-raised"
-          >
+          <div className="relative aspect-4/3 w-full overflow-hidden rounded-2xl bg-surface-raised">
             <Image
               src={product.image_url}
               alt={name}

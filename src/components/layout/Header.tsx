@@ -4,7 +4,7 @@ import React, { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useTheme } from "next-themes";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, LayoutGroup, motion } from "motion/react";
 import {
   Heart,
   Languages,
@@ -49,6 +49,7 @@ export function Header() {
   useEffect(() => {
     setMobileOpen(false);
     setProfileMenuOpen(false);
+    setHoveredNav(null);
   }, [pathname]);
 
   useEffect(() => {
@@ -88,7 +89,7 @@ export function Header() {
         {/* Brand */}
         <TransitionLink
           href="/"
-          className="group flex items-center gap-3 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+          className="group flex shrink-0 items-center gap-3 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
         >
           <motion.span
             whileHover={{ rotate: -4, scale: 1.07 }}
@@ -106,65 +107,69 @@ export function Header() {
             />
           </motion.span>
           <span className="flex flex-col">
-            <span className="font-display text-base font-bold leading-tight text-ink transition-colors group-hover:text-brand sm:text-lg">
+            <span className="whitespace-nowrap font-display text-base font-bold leading-tight text-ink transition-colors group-hover:text-brand sm:text-lg">
               {t.brandName}
             </span>
-            <span className="hidden text-xs text-subtle sm:block">{t.brandTagline}</span>
+            <span className="hidden whitespace-nowrap text-xs text-subtle sm:block md:hidden xl:block">
+              {t.brandTagline}
+            </span>
           </span>
         </TransitionLink>
 
         {/* Desktop Nav with Animated Sliding Hover & Active Pills */}
-        <nav
-          aria-label="Primary navigation"
-          onMouseLeave={() => setHoveredNav(null)}
-          className="hidden items-center gap-1 md:flex"
-        >
-          {navItems.map((item) => {
-            const isHovered = hoveredNav === item.href;
-            return (
-              <TransitionLink
-                key={item.href}
-                href={item.href}
-                onMouseEnter={() => setHoveredNav(item.href)}
-                className={`relative rounded-xl px-3.5 py-2 text-sm font-semibold transition-colors ${
-                  item.active ? "text-brand-strong" : "text-muted hover:text-ink"
-                }`}
-              >
-                {/* Sliding hover highlight pill */}
-                {isHovered && !item.active && (
-                  <motion.span
-                    layoutId="nav-hover-pill"
-                    transition={SPRING_SNAPPY}
-                    aria-hidden="true"
-                    className="absolute inset-0 -z-10 rounded-xl border border-brand/20 bg-surface-raised shadow-xs"
-                  />
-                )}
+        <LayoutGroup id="header-nav">
+          <nav
+            aria-label="Primary navigation"
+            onMouseLeave={() => setHoveredNav(null)}
+            className="hidden items-center gap-1 md:flex"
+          >
+            {navItems.map((item) => {
+              const isHovered = hoveredNav === item.href;
+              return (
+                <TransitionLink
+                  key={item.href}
+                  href={item.href}
+                  onMouseEnter={() => setHoveredNav(item.href)}
+                  className={`relative rounded-xl px-3.5 py-2 text-sm font-semibold transition-colors ${
+                    item.active ? "text-brand-strong" : "text-muted hover:text-ink"
+                  }`}
+                >
+                  {/* Sliding hover highlight pill */}
+                  {isHovered && !item.active && (
+                    <motion.span
+                      layoutId="nav-hover-pill"
+                      transition={SPRING_SNAPPY}
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 -z-10 rounded-xl border border-brand/20 bg-surface-raised shadow-xs"
+                    />
+                  )}
 
-                {/* Sliding active tab pill */}
-                {item.active && (
-                  <motion.span
-                    layoutId="nav-active-pill"
-                    transition={SPRING_SNAPPY}
-                    aria-hidden="true"
-                    className="absolute inset-0 -z-10 rounded-xl bg-brand-tint"
-                  />
-                )}
+                  {/* Sliding active tab pill */}
+                  {item.active && (
+                    <motion.span
+                      layoutId="nav-active-pill"
+                      transition={SPRING_SNAPPY}
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 -z-10 rounded-xl bg-brand-tint"
+                    />
+                  )}
 
-                <span className="relative z-10">{item.label}</span>
+                  <span className="relative z-10">{item.label}</span>
 
-                {/* Sliding active bottom indicator */}
-                {item.active && (
-                  <motion.span
-                    layoutId="nav-active-bar"
-                    transition={SPRING_SNAPPY}
-                    aria-hidden="true"
-                    className="absolute inset-x-3 bottom-0.5 h-0.5 rounded-full bg-brand"
-                  />
-                )}
-              </TransitionLink>
-            );
-          })}
-        </nav>
+                  {/* Sliding active bottom indicator */}
+                  {item.active && (
+                    <motion.span
+                      layoutId="nav-active-bar"
+                      transition={SPRING_SNAPPY}
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-x-3 bottom-0.5 h-0.5 rounded-full bg-brand"
+                    />
+                  )}
+                </TransitionLink>
+              );
+            })}
+          </nav>
+        </LayoutGroup>
 
         {/* Right Controls */}
         <div className="flex items-center gap-2">

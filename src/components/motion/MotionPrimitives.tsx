@@ -1,32 +1,106 @@
 "use client";
 
-import React, { useCallback } from "react";
+import React, { useCallback, useLayoutEffect } from "react";
 import Link, { type LinkProps } from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { motion, type HTMLMotionProps, type Variants } from "motion/react";
 
-type ViewTransitionDocument = Document & {
-  startViewTransition?: (callback: () => void | Promise<void>) => {
-    finished: Promise<void>;
-    ready: Promise<void>;
-    updateCallbackDone: Promise<void>;
-  };
+type ViewTransitionInstance = {
+  finished: Promise<void>;
+  ready: Promise<void>;
+  updateCallbackDone: Promise<void>;
+  skipTransition?: () => void;
 };
 
-export function startSafeViewTransition(callback: () => void | Promise<void>) {
-  if (typeof document === "undefined") {
+type ViewTransitionDocument = Document & {
+  startViewTransition?: (callback: () => void | Promise<void>) => ViewTransitionInstance;
+};
+
+let pendingRouteResolve: (() => void) | null = null;
+let pendingRouteTimer: ReturnType<typeof setTimeout> | null = null;
+let activeTransition: ViewTransitionInstance | null = null;
+
+function flushPendingRouteTransition() {
+  if (pendingRouteTimer) {
+    clearTimeout(pendingRouteTimer);
+    pendingRouteTimer = null;
+  }
+  if (pendingRouteResolve) {
+    const resolve = pendingRouteResolve;
+    pendingRouteResolve = null;
+    resolve();
+  }
+}
+
+export function supportsViewTransitions(): boolean {
+  if (typeof document === "undefined" || typeof window === "undefined") return false;
+  const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const doc = document as ViewTransitionDocument;
+  return !prefersReducedMotion && typeof doc.startViewTransition === "function";
+}
+
+/**
+ * Mounted once in AppProviders so any in-flight View Transition resolves
+ * the exact frame React commits the new route.
+ */
+export function ViewTransitionRouteSync() {
+  const pathname = usePathname();
+
+  useLayoutEffect(() => {
+    flushPendingRouteTransition();
+  }, [pathname]);
+
+  return null;
+}
+
+export function startSafeViewTransition(
+  callback: () => void | Promise<void>,
+  options?: { waitForRouteCommit?: boolean }
+) {
+  if (!supportsViewTransitions()) {
     void callback();
     return;
   }
 
-  const prefersReducedMotion =
-    typeof window !== "undefined" &&
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
   const doc = document as ViewTransitionDocument;
-  if (!prefersReducedMotion && typeof doc.startViewTransition === "function") {
-    doc.startViewTransition(() => callback());
-  } else {
+
+  // Cancel any previous in-flight transition cleanly so rapid nav clicks never break up
+  flushPendingRouteTransition();
+  if (activeTransition?.skipTransition) {
+    try {
+      activeTransition.skipTransition();
+    } catch {
+      // ignore
+    }
+    activeTransition = null;
+  }
+
+  try {
+    const transition = doc.startViewTransition!(() => {
+      if (!options?.waitForRouteCommit) {
+        return callback();
+      }
+      return new Promise<void>((resolve) => {
+        pendingRouteResolve = resolve;
+        // Safety fallback so slow server fetches never freeze the screen
+        pendingRouteTimer = setTimeout(() => {
+          flushPendingRouteTransition();
+        }, 260);
+        void callback();
+      });
+    });
+
+    activeTransition = transition;
+    transition.finished
+      .catch(() => {
+        // Ignore AbortError when user clicks another link rapidly
+      })
+      .finally(() => {
+        if (activeTransition === transition) {
+          activeTransition = null;
+        }
+      });
+  } catch {
     void callback();
   }
 }
@@ -58,20 +132,29 @@ export function TransitionLink({
       if (target && target !== "_self") return;
 
       const hrefString = typeof href === "string" ? href : href.pathname || "";
-      if (!hrefString || hrefString.startsWith("http") || hrefString.startsWith("mailto:") || hrefString.startsWith("tel:") || hrefString.startsWith("#")) {
+      if (
+        !hrefString ||
+        hrefString.startsWith("http") ||
+        hrefString.startsWith("mailto:") ||
+        hrefString.startsWith("tel:") ||
+        hrefString.startsWith("#")
+      ) {
         return;
       }
 
       if (hrefString === pathname) return;
 
       e.preventDefault();
-      startSafeViewTransition(() => {
-        if (replace) {
-          router.replace(hrefString);
-        } else {
-          router.push(hrefString);
-        }
-      });
+      startSafeViewTransition(
+        () => {
+          if (replace) {
+            router.replace(hrefString);
+          } else {
+            router.push(hrefString);
+          }
+        },
+        { waitForRouteCommit: true }
+      );
     },
     [href, onClick, pathname, replace, router, target]
   );
@@ -84,7 +167,7 @@ export const MOTION_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 export const SPRING_SNAPPY = {
   type: "spring" as const,
   stiffness: 420,
-  damping: 30,
+  damping: 32,
   mass: 0.8,
 };
 
@@ -99,20 +182,20 @@ export const staggerContainerVariants: Variants = {
   visible: {
     opacity: 1,
     transition: {
-      staggerChildren: 0.055,
-      delayChildren: 0.04,
+      staggerChildren: 0.05,
+      delayChildren: 0.03,
     },
   },
 };
 
 export const staggerItemVariants: Variants = {
-  hidden: { opacity: 0, y: 16, scale: 0.985 },
+  hidden: { opacity: 0, y: 14, scale: 0.99 },
   visible: {
     opacity: 1,
     y: 0,
     scale: 1,
     transition: {
-      duration: 0.38,
+      duration: 0.34,
       ease: MOTION_EASE,
     },
   },
@@ -126,10 +209,10 @@ export function MotionSection({
 }: HTMLMotionProps<"section"> & { delay?: number }) {
   return (
     <motion.section
-      initial={{ opacity: 0, y: 18 }}
+      initial={{ opacity: 0, y: 16 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.12 }}
-      transition={{ duration: 0.42, delay, ease: MOTION_EASE }}
+      transition={{ duration: 0.38, delay, ease: MOTION_EASE }}
       className={className}
       {...rest}
     >
@@ -148,7 +231,7 @@ export function MotionStaggerGrid({
       variants={staggerContainerVariants}
       initial="hidden"
       whileInView="visible"
-      viewport={{ once: true, amount: 0.08 }}
+      viewport={{ once: true, amount: 0.06 }}
       className={className}
       {...rest}
     >

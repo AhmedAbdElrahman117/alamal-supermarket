@@ -13,7 +13,7 @@ import { ThemeProvider } from "next-themes";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import { Clock, Heart, LogIn, RefreshCw, ShoppingBag, Star, Truck } from "lucide-react";
-import { MOTION_EASE, SPRING_SNAPPY, startSafeViewTransition } from "@/components/motion/MotionPrimitives";
+import { MOTION_EASE, SPRING_SNAPPY, ViewTransitionRouteSync, startSafeViewTransition } from "@/components/motion/MotionPrimitives";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import {
   CART_STORAGE_KEY,
@@ -562,6 +562,7 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
           <AuthContext.Provider value={authValue}>
             <CartContext.Provider value={cartValue}>
               <FavoritesContext.Provider value={favoritesValue}>
+                <ViewTransitionRouteSync />
                 {children}
 
                 {/* Accessible Auth-Required Modal with Account Benefits */}

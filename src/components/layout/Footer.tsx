@@ -19,8 +19,6 @@ export function Footer() {
     { href: "/category/all", label: t.navCategories },
     { href: "/offers", label: t.navOffers },
     { href: "/about", label: t.navAbout },
-    { href: "/favorites", label: t.navFavorites },
-    { href: "/cart", label: t.navCart },
   ];
 
   return (

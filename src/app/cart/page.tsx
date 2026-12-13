@@ -113,7 +113,6 @@ export default function CartPage() {
                   >
                     <TransitionLink
                       href={`/product/${item.slug}`}
-                      style={{ viewTransitionName: `product-image-${item.slug}` }}
                       className="relative h-24 w-full shrink-0 overflow-hidden rounded-xl bg-surface-raised sm:w-28"
                     >
                       <Image
