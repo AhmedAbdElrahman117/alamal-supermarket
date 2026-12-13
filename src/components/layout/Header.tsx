@@ -25,7 +25,7 @@ export function Header() {
   const pathname = usePathname();
   const { locale, t, toggleLocale } = useLocale();
   const { resolvedTheme, setTheme } = useTheme();
-  const { isAuthenticated, isProfileComplete, profile, authEmail, signOut } = useAuth();
+  const { isAuthenticated, isProfileComplete, profile, authEmail, signOut, openAuthPrompt } = useAuth();
   const { totalCount } = useCart();
   const { favoriteIds } = useFavorites();
 
@@ -61,6 +61,7 @@ export function Header() {
       active: pathname.startsWith("/category"),
     },
     { href: "/offers", label: t.navOffers, active: pathname.startsWith("/offers") },
+    { href: "/about", label: t.navAbout, active: pathname === "/about" },
     ...(isAuthenticated && isProfileComplete
       ? [{ href: "/orders", label: t.navOrders, active: pathname.startsWith("/orders") }]
       : []),
@@ -139,26 +140,37 @@ export function Header() {
             )}
           </button>
 
-          {/* Unified Favorites Link */}
-          <Link
-            href="/favorites"
-            aria-label={t.navFavorites}
-            className={`relative inline-flex h-10 w-10 items-center justify-center rounded-xl border transition ${
-              pathname === "/favorites"
-                ? "border-heart/50 bg-heart/10 text-heart"
-                : "border-outline bg-surface-raised text-ink hover:border-heart/60 hover:text-heart"
-            }`}
-          >
-            <Heart
-              className={`h-4 w-4 ${favoriteIds.size > 0 ? "fill-heart text-heart" : ""}`}
-              aria-hidden="true"
-            />
-            {favoriteIds.size > 0 && (
-              <span className="ltr-isolate absolute -end-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-heart px-1 font-mono text-[10px] font-bold text-white">
-                {formatInteger(favoriteIds.size)}
-              </span>
-            )}
-          </Link>
+          {/* Unified Favorites Button / Link */}
+          {isAuthenticated ? (
+            <Link
+              href="/favorites"
+              aria-label={t.navFavorites}
+              className={`relative inline-flex h-10 w-10 items-center justify-center rounded-xl border transition ${
+                pathname === "/favorites"
+                  ? "border-heart/50 bg-heart/10 text-heart"
+                  : "border-outline bg-surface-raised text-ink hover:border-heart/60 hover:text-heart"
+              }`}
+            >
+              <Heart
+                className={`h-4 w-4 ${favoriteIds.size > 0 ? "fill-heart text-heart" : ""}`}
+                aria-hidden="true"
+              />
+              {favoriteIds.size > 0 && (
+                <span className="ltr-isolate absolute -end-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-heart px-1 font-mono text-[10px] font-bold text-white">
+                  {formatInteger(favoriteIds.size)}
+                </span>
+              )}
+            </Link>
+          ) : (
+            <button
+              type="button"
+              onClick={() => openAuthPrompt("favorite", "/favorites")}
+              aria-label={t.navFavorites}
+              className="relative inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl border border-outline bg-surface-raised text-ink transition hover:border-heart/60 hover:text-heart"
+            >
+              <Heart className="h-4 w-4" aria-hidden="true" />
+            </button>
+          )}
 
           {/* Cart Button */}
           <Link

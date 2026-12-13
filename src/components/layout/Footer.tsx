@@ -33,6 +33,9 @@ export function Footer() {
           <Link href="/offers" className="transition hover:text-brand">
             {t.navOffers}
           </Link>
+          <Link href="/about" className="transition hover:text-brand">
+            {t.navAbout}
+          </Link>
           <Link href="/favorites" className="transition hover:text-brand">
             {t.navFavorites}
           </Link>

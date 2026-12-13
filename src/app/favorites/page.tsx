@@ -1,5 +1,4 @@
 import React from "react";
-import { redirect } from "next/navigation";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { FavoritesView } from "@/components/catalog/FavoritesView";
 import type { ProductRow } from "@/lib/catalog/types";
@@ -13,7 +12,7 @@ export default async function FavoritesPage() {
   } = await supabase.auth.getUser();
 
   if (!user) {
-    redirect("/auth/login?next=/favorites");
+    return <FavoritesView initialProducts={[]} initialAuthenticated={false} />;
   }
 
   const { data: rows } = await supabase
@@ -26,5 +25,5 @@ export default async function FavoritesPage() {
     .map((r) => (r as unknown as { product: ProductRow | null }).product)
     .filter((p): p is ProductRow => Boolean(p && p.is_available));
 
-  return <FavoritesView initialProducts={products} />;
+  return <FavoritesView initialProducts={products} initialAuthenticated={true} />;
 }
