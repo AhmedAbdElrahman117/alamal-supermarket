@@ -1,9 +1,9 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
-import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
+import { motion } from "motion/react";
 import {
   ArrowLeft,
   Heart,
@@ -28,6 +28,14 @@ import {
   interpolate,
 } from "@/lib/i18n/formatters";
 import { useAuth, useCart, useFavorites, useLocale, useToast } from "@/providers/AppProviders";
+import {
+  MotionSection,
+  MotionStaggerGrid,
+  MotionStaggerItem,
+  SPRING_SNAPPY,
+  TransitionLink,
+  startSafeViewTransition,
+} from "@/components/motion/MotionPrimitives";
 
 interface ProductDetailClientProps {
   product: ProductWithCategory;
@@ -115,14 +123,18 @@ export function ProductDetailClient({
       addCurrentProduct();
     }
     if (!authUserId) {
-      router.push(`/auth/login?next=${encodeURIComponent("/checkout")}`);
+      startSafeViewTransition(() =>
+        router.push(`/auth/login?next=${encodeURIComponent("/checkout")}`)
+      );
       return;
     }
     if (!isProfileComplete) {
-      router.push(`/auth/complete-profile?next=${encodeURIComponent("/checkout")}`);
+      startSafeViewTransition(() =>
+        router.push(`/auth/complete-profile?next=${encodeURIComponent("/checkout")}`)
+      );
       return;
     }
-    router.push("/checkout");
+    startSafeViewTransition(() => router.push("/checkout"));
   }
 
   async function handleReviewSubmit(e: React.FormEvent) {
@@ -204,7 +216,7 @@ export function ProductDetailClient({
   return (
     <div className="space-y-12">
       <div>
-        <Link
+        <TransitionLink
           href={product.category ? `/category/${product.category.slug}` : "/category/all"}
           className="inline-flex items-center gap-1.5 text-sm font-semibold text-muted transition hover:text-brand-strong"
         >
@@ -214,13 +226,16 @@ export function ProductDetailClient({
               ? interpolate(t.backToAisle, { name: categoryName })
               : t.backToStore}
           </span>
-        </Link>
+        </TransitionLink>
       </div>
 
       {/* Product Hero */}
       <section className="grid grid-cols-1 gap-8 rounded-3xl border border-outline bg-surface p-5 sm:p-8 lg:grid-cols-12">
         <div className="lg:col-span-6">
-          <div className="relative aspect-4/3 w-full overflow-hidden rounded-2xl bg-surface-raised">
+          <div
+            style={{ viewTransitionName: `product-image-${product.slug}` }}
+            className="relative aspect-4/3 w-full overflow-hidden rounded-2xl bg-surface-raised"
+          >
             <Image
               src={product.image_url}
               alt={name}
@@ -241,12 +256,12 @@ export function ProductDetailClient({
           <div className="space-y-4">
             <div className="flex flex-wrap items-center gap-2">
               {categoryName && (
-                <Link
+                <TransitionLink
                   href={`/category/${product.category?.slug || "all"}`}
-                  className="rounded-full bg-brand-tint px-3 py-1 text-xs font-semibold text-brand-strong hover:brightness-95"
+                  className="rounded-full bg-brand-tint px-3 py-1 text-xs font-semibold text-brand-strong transition hover:brightness-95"
                 >
                   {categoryName}
-                </Link>
+                </TransitionLink>
               )}
               <span className="rounded-full border border-outline bg-surface-raised px-3 py-1 text-xs font-semibold text-ink">
                 {product.brand}
@@ -321,8 +336,11 @@ export function ProductDetailClient({
                 </button>
               </div>
             ) : (
-              <button
+              <motion.button
                 type="button"
+                whileHover={{ scale: 1.02, y: -1 }}
+                whileTap={{ scale: 0.97 }}
+                transition={SPRING_SNAPPY}
                 onClick={() => {
                   if (outOfStock) return;
                   addCurrentProduct();
@@ -333,32 +351,38 @@ export function ProductDetailClient({
               >
                 <ShoppingCart className="h-4 w-4 text-white" aria-hidden="true" />
                 <span>{outOfStock ? t.outOfStock : t.addToCart}</span>
-              </button>
+              </motion.button>
             )}
 
-            <button
+            <motion.button
               type="button"
+              whileHover={{ scale: 1.02, y: -1 }}
+              whileTap={{ scale: 0.97 }}
+              transition={SPRING_SNAPPY}
               onClick={handleBuyNow}
               disabled={outOfStock}
               className="inline-flex h-12 flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl border border-brand bg-brand-tint px-5 text-sm font-semibold text-brand-strong transition hover:bg-brand hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
             >
               <ShoppingBag className="h-4 w-4" aria-hidden="true" />
               <span>{t.buyNow}</span>
-            </button>
+            </motion.button>
 
-            <button
+            <motion.button
               type="button"
+              whileHover={{ scale: 1.08 }}
+              whileTap={{ scale: 0.86 }}
+              transition={SPRING_SNAPPY}
               onClick={() => void toggleFavorite(product.id)}
               aria-pressed={favorited}
               aria-label={favorited ? t.removeFavoriteAria : t.addFavoriteAria}
-              className={`inline-flex h-12 w-12 cursor-pointer items-center justify-center rounded-xl border transition ${
+              className={`inline-flex h-12 w-12 cursor-pointer items-center justify-center rounded-xl border transition-colors ${
                 favorited
                   ? "border-heart/50 bg-heart/10 text-heart"
                   : "border-outline bg-surface-raised text-muted hover:border-heart hover:text-heart"
               }`}
             >
               <Heart className={`h-5 w-5 ${favorited ? "fill-heart text-heart" : ""}`} />
-            </button>
+            </motion.button>
           </div>
         </div>
       </section>
@@ -486,16 +510,18 @@ export function ProductDetailClient({
 
       {/* Related Products */}
       {relatedProducts.length > 0 && (
-        <section className="space-y-5">
+        <MotionSection className="space-y-5">
           <h2 className="font-display text-2xl font-bold text-ink">
             {categoryName || t.popularProductsTitle}
           </h2>
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <MotionStaggerGrid className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {relatedProducts.map((rel) => (
-              <ProductCard key={rel.id} product={rel} layout="grid" />
+              <MotionStaggerItem key={rel.id}>
+                <ProductCard product={rel} layout="grid" />
+              </MotionStaggerItem>
             ))}
-          </div>
-        </section>
+          </MotionStaggerGrid>
+        </MotionSection>
       )}
     </div>
   );

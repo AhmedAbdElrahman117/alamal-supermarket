@@ -1,9 +1,9 @@
 "use client";
 
 import React, { useState } from "react";
-import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
+import { AnimatePresence, motion } from "motion/react";
 import { ArrowRight, Minus, Plus, ShoppingCart, Trash2, Truck } from "lucide-react";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -14,6 +14,12 @@ import {
   interpolate,
 } from "@/lib/i18n/formatters";
 import { useAuth, useCart, useLocale } from "@/providers/AppProviders";
+import {
+  MOTION_EASE,
+  SPRING_SNAPPY,
+  TransitionLink,
+  startSafeViewTransition,
+} from "@/components/motion/MotionPrimitives";
 
 export default function CartPage() {
   const router = useRouter();
@@ -40,14 +46,18 @@ export default function CartPage() {
 
   function handleProceedToCheckout() {
     if (!isAuthenticated) {
-      router.push(`/auth/login?next=${encodeURIComponent("/checkout")}`);
+      startSafeViewTransition(() =>
+        router.push(`/auth/login?next=${encodeURIComponent("/checkout")}`)
+      );
       return;
     }
     if (!isProfileComplete) {
-      router.push(`/auth/complete-profile?next=${encodeURIComponent("/checkout")}`);
+      startSafeViewTransition(() =>
+        router.push(`/auth/complete-profile?next=${encodeURIComponent("/checkout")}`)
+      );
       return;
     }
-    router.push("/checkout");
+    startSafeViewTransition(() => router.push("/checkout"));
   }
 
   return (
@@ -81,100 +91,120 @@ export default function CartPage() {
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
           {/* Items List */}
           <section aria-label="Cart items" className="space-y-3.5 lg:col-span-8">
-            {items.map((item) => {
-              const name = locale === "ar" ? item.nameAr : item.nameEn;
-              const hasSale =
-                typeof item.salePriceEgp === "number" && item.salePriceEgp < item.priceEgp;
-              const effectiveUnit =
-                hasSale && item.salePriceEgp ? item.salePriceEgp : item.priceEgp;
-              const lineTotal = Math.round(effectiveUnit * item.quantity * 100) / 100;
+            <AnimatePresence initial={false}>
+              {items.map((item) => {
+                const name = locale === "ar" ? item.nameAr : item.nameEn;
+                const hasSale =
+                  typeof item.salePriceEgp === "number" && item.salePriceEgp < item.priceEgp;
+                const effectiveUnit =
+                  hasSale && item.salePriceEgp ? item.salePriceEgp : item.priceEgp;
+                const lineTotal = Math.round(effectiveUnit * item.quantity * 100) / 100;
 
-              return (
-                <article
-                  key={item.productId}
-                  className="flex flex-col gap-4 rounded-2xl border border-outline bg-surface p-4 sm:flex-row sm:items-center"
-                >
-                  <Link
-                    href={`/product/${item.slug}`}
-                    className="relative h-24 w-full shrink-0 overflow-hidden rounded-xl bg-surface-raised sm:w-28"
+                return (
+                  <motion.article
+                    key={item.productId}
+                    layout
+                    initial={{ opacity: 0, y: 12 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, x: -24, scale: 0.96 }}
+                    whileHover={{ y: -2 }}
+                    transition={{ duration: 0.24, ease: MOTION_EASE }}
+                    className="glow-card flex flex-col gap-4 rounded-2xl p-4 sm:flex-row sm:items-center"
                   >
-                    <Image
-                      src={item.imageUrl}
-                      alt={name}
-                      fill
-                      sizes="120px"
-                      className="object-cover"
-                    />
-                  </Link>
+                    <TransitionLink
+                      href={`/product/${item.slug}`}
+                      style={{ viewTransitionName: `product-image-${item.slug}` }}
+                      className="relative h-24 w-full shrink-0 overflow-hidden rounded-xl bg-surface-raised sm:w-28"
+                    >
+                      <Image
+                        src={item.imageUrl}
+                        alt={name}
+                        fill
+                        sizes="120px"
+                        className="object-cover transition duration-300 hover:scale-105"
+                      />
+                    </TransitionLink>
 
-                  <div className="min-w-0 flex-1 space-y-1">
-                    <div className="flex items-center gap-2 text-xs">
-                      <span className="font-semibold text-brand-strong">{item.brand}</span>
-                      <span className="ltr-isolate font-mono text-subtle">{item.unitLabel}</span>
-                    </div>
-                    <Link href={`/product/${item.slug}`}>
-                      <h2 className="font-display text-base font-bold text-ink hover:text-brand">
-                        {name}
-                      </h2>
-                    </Link>
-                    <div className="ltr-isolate flex items-baseline gap-2 font-mono text-xs">
-                      {hasSale && (
-                        <span className="text-subtle line-through">
-                          {formatEgp(item.priceEgp, locale)}
-                        </span>
-                      )}
-                      <span className="font-semibold text-muted">
-                        {formatEgp(effectiveUnit, locale)}
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center justify-between gap-4 sm:flex-col sm:items-end">
-                    <span className="ltr-isolate font-mono text-base font-bold text-brand-strong">
-                      {formatEgp(lineTotal, locale)}
-                    </span>
-
-                    <div className="flex items-center gap-2">
-                      <div className="inline-flex h-9 items-center gap-2 rounded-full bg-stepper-bg px-2 text-stepper-fg">
-                        <button
-                          type="button"
-                          onClick={() =>
-                            item.quantity === 1
-                              ? setPendingRemoveId(item.productId)
-                              : setQuantity(item.productId, item.quantity - 1)
-                          }
-                          aria-label="Decrease quantity"
-                          className="flex h-6 w-6 cursor-pointer items-center justify-center rounded-full hover:bg-white/15"
-                        >
-                          <Minus className="h-3.5 w-3.5" />
-                        </button>
-                        <span className="ltr-isolate min-w-5 text-center font-mono text-xs font-bold">
-                          {formatInteger(item.quantity)}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => setQuantity(item.productId, item.quantity + 1)}
-                          disabled={item.quantity >= item.stockQuantity}
-                          aria-label="Increase quantity"
-                          className="flex h-6 w-6 cursor-pointer items-center justify-center rounded-full hover:bg-white/15 disabled:opacity-40"
-                        >
-                          <Plus className="h-3.5 w-3.5" />
-                        </button>
+                    <div className="min-w-0 flex-1 space-y-1">
+                      <div className="flex items-center gap-2 text-xs">
+                        <span className="font-semibold text-brand-strong">{item.brand}</span>
+                        <span className="ltr-isolate font-mono text-subtle">{item.unitLabel}</span>
                       </div>
-
-                      <button
-                        type="button"
-                        onClick={() => setPendingRemoveId(item.productId)}
-                        aria-label={`Remove ${name}`}
-                        className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl border border-outline bg-surface-raised text-muted transition hover:border-danger hover:text-danger"
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </button>
+                      <TransitionLink href={`/product/${item.slug}`}>
+                        <h2 className="font-display text-base font-bold text-ink transition hover:text-brand">
+                          {name}
+                        </h2>
+                      </TransitionLink>
+                      <div className="ltr-isolate flex items-baseline gap-2 font-mono text-xs">
+                        {hasSale && (
+                          <span className="text-subtle line-through">
+                            {formatEgp(item.priceEgp, locale)}
+                          </span>
+                        )}
+                        <span className="font-semibold text-muted">
+                          {formatEgp(effectiveUnit, locale)}
+                        </span>
+                      </div>
                     </div>
-                  </div>
-                </article>
-              );
-            })}
+
+                    <div className="flex items-center justify-between gap-4 sm:flex-col sm:items-end">
+                      <span className="ltr-isolate font-mono text-base font-bold text-brand-strong">
+                        {formatEgp(lineTotal, locale)}
+                      </span>
+
+                      <div className="flex items-center gap-2">
+                        <div className="inline-flex h-9 items-center gap-2 rounded-full bg-stepper-bg px-2 text-stepper-fg">
+                          <motion.button
+                            type="button"
+                            whileTap={{ scale: 0.85 }}
+                            onClick={() =>
+                              item.quantity === 1
+                                ? setPendingRemoveId(item.productId)
+                                : setQuantity(item.productId, item.quantity - 1)
+                            }
+                            aria-label="Decrease quantity"
+                            className="flex h-6 w-6 cursor-pointer items-center justify-center rounded-full hover:bg-white/15"
+                          >
+                            <Minus className="h-3.5 w-3.5" />
+                          </motion.button>
+                          <motion.span
+                            key={item.quantity}
+                            initial={{ scale: 0.75 }}
+                            animate={{ scale: 1 }}
+                            transition={SPRING_SNAPPY}
+                            className="ltr-isolate min-w-5 text-center font-mono text-xs font-bold"
+                          >
+                            {formatInteger(item.quantity)}
+                          </motion.span>
+                          <motion.button
+                            type="button"
+                            whileTap={{ scale: 0.85 }}
+                            onClick={() => setQuantity(item.productId, item.quantity + 1)}
+                            disabled={item.quantity >= item.stockQuantity}
+                            aria-label="Increase quantity"
+                            className="flex h-6 w-6 cursor-pointer items-center justify-center rounded-full hover:bg-white/15 disabled:opacity-40"
+                          >
+                            <Plus className="h-3.5 w-3.5" />
+                          </motion.button>
+                        </div>
+
+                        <motion.button
+                          type="button"
+                          whileHover={{ scale: 1.08 }}
+                          whileTap={{ scale: 0.9 }}
+                          transition={SPRING_SNAPPY}
+                          onClick={() => setPendingRemoveId(item.productId)}
+                          aria-label={`Remove ${name}`}
+                          className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl border border-outline bg-surface-raised text-muted transition hover:border-danger hover:text-danger"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </motion.button>
+                      </div>
+                    </div>
+                  </motion.article>
+                );
+              })}
+            </AnimatePresence>
           </section>
 
           {/* Summary Sidebar */}
@@ -229,14 +259,17 @@ export default function CartPage() {
                 </div>
               </dl>
 
-              <button
+              <motion.button
                 type="button"
+                whileHover={{ scale: 1.02, y: -1 }}
+                whileTap={{ scale: 0.97 }}
+                transition={SPRING_SNAPPY}
                 onClick={handleProceedToCheckout}
                 className="flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-brand px-5 py-3 text-sm font-semibold text-white transition hover:brightness-105"
               >
                 <span>{isAuthenticated ? t.proceedToCheckout : t.loginToCheckout}</span>
                 <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
-              </button>
+              </motion.button>
             </div>
           </aside>
         </div>

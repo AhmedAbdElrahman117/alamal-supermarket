@@ -1,12 +1,13 @@
 "use client";
 
 import React from "react";
-import Link from "next/link";
 import Image from "next/image";
+import { motion } from "motion/react";
 import { CheckCircle2, CreditCard, MapPin, Package } from "lucide-react";
 import type { OrderItemRow, OrderRow } from "@/lib/catalog/types";
 import { formatEgp, formatInteger, formatShortDate } from "@/lib/i18n/formatters";
 import { useLocale } from "@/providers/AppProviders";
+import { SPRING_SNAPPY, TransitionLink } from "@/components/motion/MotionPrimitives";
 
 export function OrderDetailClient({
   order,
@@ -35,9 +36,14 @@ export function OrderDetailClient({
   return (
     <div className="mx-auto max-w-3xl space-y-6">
       <section className="rounded-3xl border border-outline bg-surface p-6 text-center sm:p-8">
-        <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-success-tint text-success">
+        <motion.div
+          initial={{ scale: 0.4, rotate: -18, opacity: 0 }}
+          animate={{ scale: 1, rotate: 0, opacity: 1 }}
+          transition={SPRING_SNAPPY}
+          className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-success-tint text-success"
+        >
           <CheckCircle2 className="h-8 w-8" aria-hidden="true" />
-        </div>
+        </motion.div>
         <span className="inline-block rounded-full bg-brand-tint px-3.5 py-1 text-xs font-semibold text-brand-strong">
           {t.orderConfirmedBadge}
         </span>
@@ -167,18 +173,22 @@ export function OrderDetailClient({
       </section>
 
       <div className="flex flex-wrap justify-center gap-3">
-        <Link
-          href="/orders"
-          className="rounded-xl border border-outline bg-surface-raised px-5 py-2.5 text-sm font-semibold text-ink transition hover:border-brand"
-        >
-          {t.viewAllOrders}
-        </Link>
-        <Link
-          href="/category/all"
-          className="rounded-xl bg-brand px-5 py-2.5 text-sm font-semibold text-white transition hover:brightness-105"
-        >
-          {t.continueShopping}
-        </Link>
+        <motion.div whileHover={{ scale: 1.03, y: -1 }} whileTap={{ scale: 0.97 }} transition={SPRING_SNAPPY}>
+          <TransitionLink
+            href="/orders"
+            className="inline-block rounded-xl border border-outline bg-surface-raised px-5 py-2.5 text-sm font-semibold text-ink transition hover:border-brand"
+          >
+            {t.viewAllOrders}
+          </TransitionLink>
+        </motion.div>
+        <motion.div whileHover={{ scale: 1.03, y: -1 }} whileTap={{ scale: 0.97 }} transition={SPRING_SNAPPY}>
+          <TransitionLink
+            href="/category/all"
+            className="inline-block rounded-xl bg-brand px-5 py-2.5 text-sm font-semibold text-white transition hover:brightness-105"
+          >
+            {t.continueShopping}
+          </TransitionLink>
+        </motion.div>
       </div>
     </div>
   );

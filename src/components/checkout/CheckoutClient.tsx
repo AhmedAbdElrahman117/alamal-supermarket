@@ -3,6 +3,7 @@
 import React, { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
+import { AnimatePresence, motion } from "motion/react";
 import {
   CheckCircle2,
   CreditCard,
@@ -32,6 +33,11 @@ import {
   type EgyptianPaymentMethod,
 } from "@/lib/payments";
 import { useCart, useLocale, useToast, type CustomerProfile } from "@/providers/AppProviders";
+import {
+  MOTION_EASE,
+  SPRING_SNAPPY,
+  startSafeViewTransition,
+} from "@/components/motion/MotionPrimitives";
 
 interface CheckoutClientProps {
   profile: CustomerProfile;
@@ -188,8 +194,10 @@ export function CheckoutClient({ profile }: CheckoutClientProps) {
       invalidateCachePrefix(`user:${profile.id}:orders`);
 
       pushToast(`${t.orderNumberLabel}: ${result.orderNumber}`, "success");
-      router.replace(`/orders/${result.orderId}`);
-      router.refresh();
+      startSafeViewTransition(() => {
+        router.replace(`/orders/${result.orderId}`);
+        router.refresh();
+      });
     } catch {
       setErrorMsg("Unexpected error while submitting your order. Please try again.");
     } finally {
@@ -329,13 +337,16 @@ export function CheckoutClient({ profile }: CheckoutClientProps) {
                 {WALLET_OPTIONS.map((opt) => {
                   const selected = paymentMethod === opt.id;
                   return (
-                    <button
+                    <motion.button
                       key={opt.id}
                       type="button"
                       role="radio"
                       aria-checked={selected}
+                      whileHover={{ y: -2, scale: 1.01 }}
+                      whileTap={{ scale: 0.98 }}
+                      transition={SPRING_SNAPPY}
                       onClick={() => setPaymentMethod(opt.id)}
-                      className={`flex cursor-pointer items-center gap-3 rounded-2xl border p-3.5 text-start transition ${
+                      className={`flex cursor-pointer items-center gap-3 rounded-2xl border p-3.5 text-start transition-colors ${
                         selected
                           ? "border-brand bg-brand-tint/60 shadow-xs ring-2 ring-brand/25"
                           : "border-outline bg-surface-raised hover:border-brand"
@@ -352,7 +363,7 @@ export function CheckoutClient({ profile }: CheckoutClientProps) {
                           {opt.prefix}xxxxxxxx
                         </p>
                       </div>
-                    </button>
+                    </motion.button>
                   );
                 })}
               </div>
@@ -363,12 +374,15 @@ export function CheckoutClient({ profile }: CheckoutClientProps) {
               <p className="text-xs font-bold uppercase tracking-wider text-subtle">
                 {t.cardsGroup}
               </p>
-              <button
+              <motion.button
                 type="button"
                 role="radio"
                 aria-checked={paymentMethod === "credit_debit_card"}
+                whileHover={{ y: -2, scale: 1.005 }}
+                whileTap={{ scale: 0.99 }}
+                transition={SPRING_SNAPPY}
                 onClick={() => setPaymentMethod("credit_debit_card")}
-                className={`flex w-full cursor-pointer items-center justify-between gap-3 rounded-2xl border p-4 text-start transition ${
+                className={`flex w-full cursor-pointer items-center justify-between gap-3 rounded-2xl border p-4 text-start transition-colors ${
                   paymentMethod === "credit_debit_card"
                     ? "border-brand bg-brand-tint/60 shadow-xs ring-2 ring-brand/25"
                     : "border-outline bg-surface-raised hover:border-brand"
@@ -394,12 +408,20 @@ export function CheckoutClient({ profile }: CheckoutClientProps) {
                     MEEZA
                   </span>
                 </div>
-              </button>
+              </motion.button>
             </div>
 
             {/* Dynamic Payment Form Inputs */}
+            <AnimatePresence mode="wait">
             {paymentMethod !== "credit_debit_card" ? (
-              <div className="space-y-3 rounded-2xl border border-outline bg-surface-raised p-4">
+              <motion.div
+                key={`wallet-${paymentMethod}`}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.2, ease: MOTION_EASE }}
+                className="space-y-3 rounded-2xl border border-outline bg-surface-raised p-4"
+              >
                 <label htmlFor="wallet-phone" className="block text-xs font-semibold text-ink">
                   {t.walletPhoneLabel} ({walletLabel(paymentMethod)})
                 </label>
@@ -427,9 +449,16 @@ export function CheckoutClient({ profile }: CheckoutClientProps) {
                   <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                   <span>{t.walletGatewayNote}</span>
                 </div>
-              </div>
+              </motion.div>
             ) : (
-              <div className="space-y-4 rounded-2xl border border-outline bg-surface-raised p-4">
+              <motion.div
+                key="card-panel"
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.2, ease: MOTION_EASE }}
+                className="space-y-4 rounded-2xl border border-outline bg-surface-raised p-4"
+              >
                 <div>
                   <label htmlFor="card-holder" className="mb-1.5 block text-xs font-semibold text-ink">
                     {t.cardholderLabel}
@@ -513,8 +542,9 @@ export function CheckoutClient({ profile }: CheckoutClientProps) {
                   <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                   <span>{t.cardSecurityNote}</span>
                 </div>
-              </div>
+              </motion.div>
             )}
+            </AnimatePresence>
 
             {errorMsg && (
               <p
@@ -587,8 +617,11 @@ export function CheckoutClient({ profile }: CheckoutClientProps) {
               </div>
             </dl>
 
-            <button
+            <motion.button
               type="submit"
+              whileHover={submitting ? undefined : { scale: 1.02, y: -1 }}
+              whileTap={submitting ? undefined : { scale: 0.97 }}
+              transition={SPRING_SNAPPY}
               disabled={submitting}
               className="flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-brand px-5 py-3 text-sm font-semibold text-white transition hover:brightness-105 disabled:opacity-60"
             >
@@ -598,7 +631,7 @@ export function CheckoutClient({ profile }: CheckoutClientProps) {
                 <CheckCircle2 className="h-4 w-4 text-white" />
               )}
               <span>{submitting ? t.placingOrderBtn : t.placeOrderBtn}</span>
-            </button>
+            </motion.button>
 
             <p className="flex items-center justify-center gap-1.5 text-[11px] text-subtle">
               <Lock className="h-3.5 w-3.5" aria-hidden="true" />

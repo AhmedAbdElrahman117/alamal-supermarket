@@ -1,10 +1,12 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
+import { motion } from "motion/react";
 import { Loader2, Mail, Phone, Save, User } from "lucide-react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { isValidEgyptianMobile, normalizeEgyptianPhone } from "@/lib/payments/validators";
 import { useAuth, useLocale, useToast } from "@/providers/AppProviders";
+import { SPRING_SNAPPY } from "@/components/motion/MotionPrimitives";
 
 export default function ProfilePage() {
   const { t } = useLocale();
@@ -145,14 +147,17 @@ export default function ProfilePage() {
         )}
 
         <div className="flex justify-end">
-          <button
+          <motion.button
             type="submit"
+            whileHover={!isDirty || saving ? undefined : { scale: 1.02, y: -1 }}
+            whileTap={!isDirty || saving ? undefined : { scale: 0.97 }}
+            transition={SPRING_SNAPPY}
             disabled={!isDirty || saving}
             className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl bg-brand px-5 py-2.5 text-sm font-semibold text-white transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-55"
           >
             {saving ? <Loader2 className="h-4 w-4 animate-spin text-white" /> : <Save className="h-4 w-4 text-white" />}
             <span>{saving ? t.saving : t.saveChangesBtn}</span>
-          </button>
+          </motion.button>
         </div>
       </form>
     </section>

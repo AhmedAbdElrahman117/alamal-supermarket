@@ -11,7 +11,9 @@ import React, {
 } from "react";
 import { ThemeProvider } from "next-themes";
 import { useRouter } from "next/navigation";
+import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import { Clock, Heart, LogIn, RefreshCw, ShoppingBag, Star, Truck } from "lucide-react";
+import { MOTION_EASE, SPRING_SNAPPY, startSafeViewTransition } from "@/components/motion/MotionPrimitives";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import {
   CART_STORAGE_KEY,
@@ -554,6 +556,7 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
 
   return (
     <ThemeProvider attribute="data-theme" defaultTheme="system" enableSystem disableTransitionOnChange={false}>
+      <MotionConfig reducedMotion="user">
       <LocaleContext.Provider value={localeValue}>
         <ToastContext.Provider value={toastValue}>
           <AuthContext.Provider value={authValue}>
@@ -562,80 +565,103 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
                 {children}
 
                 {/* Accessible Auth-Required Modal with Account Benefits */}
-                {authModal.open && (
-                  <div
-                    className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-xs"
-                    role="dialog"
-                    aria-modal="true"
-                    aria-labelledby="auth-required-title"
-                    aria-describedby="auth-required-subtitle"
-                    onClick={() => setAuthModal((prev) => ({ ...prev, open: false }))}
-                  >
-                    <div
-                      className="w-full max-w-md rounded-2xl border border-outline bg-surface p-6 shadow-2xl"
-                      onClick={(e) => e.stopPropagation()}
+                <AnimatePresence>
+                  {authModal.open && (
+                    <motion.div
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      exit={{ opacity: 0 }}
+                      transition={{ duration: 0.2 }}
+                      className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-xs"
+                      role="dialog"
+                      aria-modal="true"
+                      aria-labelledby="auth-required-title"
+                      aria-describedby="auth-required-subtitle"
+                      onClick={() => setAuthModal((prev) => ({ ...prev, open: false }))}
                     >
-                      <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-brand-tint text-brand">
-                        {authModal.reason === "favorite" ? (
-                          <Heart className="h-6 w-6 fill-heart text-heart" aria-hidden="true" />
-                        ) : authModal.reason === "review" ? (
-                          <Star className="h-6 w-6 fill-star text-star" aria-hidden="true" />
-                        ) : (
-                          <ShoppingBag className="h-6 w-6 text-brand" aria-hidden="true" />
-                        )}
-                      </div>
-
-                      <h2 id="auth-required-title" className="font-display text-xl font-bold text-ink">
-                        {modalTitle}
-                      </h2>
-                      <p id="auth-required-subtitle" className="mt-1.5 text-sm leading-relaxed text-muted">
-                        {modalSubtitle}
-                      </p>
-
-                      <ul className="mt-4 space-y-2.5 rounded-xl border border-outline bg-surface-raised p-3.5 text-xs leading-relaxed text-ink">
-                        <li className="flex items-start gap-2.5">
-                          <Heart className="mt-0.5 h-4 w-4 shrink-0 text-heart" aria-hidden="true" />
-                          <span>{t.authBenefitFavorites}</span>
-                        </li>
-                        <li className="flex items-start gap-2.5">
-                          <Truck className="mt-0.5 h-4 w-4 shrink-0 text-brand" aria-hidden="true" />
-                          <span>{t.authBenefitCheckout}</span>
-                        </li>
-                        <li className="flex items-start gap-2.5">
-                          <Star className="mt-0.5 h-4 w-4 shrink-0 text-star" aria-hidden="true" />
-                          <span>{t.authBenefitReviews}</span>
-                        </li>
-                        <li className="flex items-start gap-2.5">
-                          <RefreshCw className="mt-0.5 h-4 w-4 shrink-0 text-success" aria-hidden="true" />
-                          <span>{t.authBenefitSync}</span>
-                        </li>
-                      </ul>
-
-                      <div className="mt-6 flex flex-col gap-2.5 sm:flex-row">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            const next = authModal.nextPath;
-                            setAuthModal((prev) => ({ ...prev, open: false }));
-                            router.push(`/auth/login?next=${encodeURIComponent(next)}`);
-                          }}
-                          className="inline-flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl bg-brand px-4 py-3 text-sm font-semibold text-white transition hover:brightness-105"
+                      <motion.div
+                        initial={{ opacity: 0, scale: 0.94, y: 16 }}
+                        animate={{ opacity: 1, scale: 1, y: 0 }}
+                        exit={{ opacity: 0, scale: 0.95, y: 10 }}
+                        transition={SPRING_SNAPPY}
+                        className="w-full max-w-md rounded-2xl border border-outline bg-surface p-6 shadow-2xl"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        <motion.div
+                          initial={{ scale: 0.7, rotate: -10 }}
+                          animate={{ scale: 1, rotate: 0 }}
+                          transition={SPRING_SNAPPY}
+                          className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-brand-tint text-brand"
                         >
-                          <LogIn className="h-4 w-4 text-white" aria-hidden="true" />
-                          <span>{t.signInBtn}</span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setAuthModal((prev) => ({ ...prev, open: false }))}
-                          className="inline-flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl border border-outline bg-surface-raised px-4 py-3 text-sm font-semibold text-ink transition hover:border-brand"
-                        >
-                          <Clock className="h-4 w-4 text-muted" aria-hidden="true" />
-                          <span>{t.laterBtn}</span>
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                )}
+                          {authModal.reason === "favorite" ? (
+                            <Heart className="h-6 w-6 fill-heart text-heart" aria-hidden="true" />
+                          ) : authModal.reason === "review" ? (
+                            <Star className="h-6 w-6 fill-star text-star" aria-hidden="true" />
+                          ) : (
+                            <ShoppingBag className="h-6 w-6 text-brand" aria-hidden="true" />
+                          )}
+                        </motion.div>
+
+                        <h2 id="auth-required-title" className="font-display text-xl font-bold text-ink">
+                          {modalTitle}
+                        </h2>
+                        <p id="auth-required-subtitle" className="mt-1.5 text-sm leading-relaxed text-muted">
+                          {modalSubtitle}
+                        </p>
+
+                        <ul className="mt-4 space-y-2.5 rounded-xl border border-outline bg-surface-raised p-3.5 text-xs leading-relaxed text-ink">
+                          <li className="flex items-start gap-2.5">
+                            <Heart className="mt-0.5 h-4 w-4 shrink-0 text-heart" aria-hidden="true" />
+                            <span>{t.authBenefitFavorites}</span>
+                          </li>
+                          <li className="flex items-start gap-2.5">
+                            <Truck className="mt-0.5 h-4 w-4 shrink-0 text-brand" aria-hidden="true" />
+                            <span>{t.authBenefitCheckout}</span>
+                          </li>
+                          <li className="flex items-start gap-2.5">
+                            <Star className="mt-0.5 h-4 w-4 shrink-0 text-star" aria-hidden="true" />
+                            <span>{t.authBenefitReviews}</span>
+                          </li>
+                          <li className="flex items-start gap-2.5">
+                            <RefreshCw className="mt-0.5 h-4 w-4 shrink-0 text-success" aria-hidden="true" />
+                            <span>{t.authBenefitSync}</span>
+                          </li>
+                        </ul>
+
+                        <div className="mt-6 flex flex-col gap-2.5 sm:flex-row">
+                          <motion.button
+                            type="button"
+                            whileHover={{ scale: 1.02, y: -1 }}
+                            whileTap={{ scale: 0.97 }}
+                            transition={SPRING_SNAPPY}
+                            onClick={() => {
+                              const next = authModal.nextPath;
+                              setAuthModal((prev) => ({ ...prev, open: false }));
+                              startSafeViewTransition(() =>
+                                router.push(`/auth/login?next=${encodeURIComponent(next)}`)
+                              );
+                            }}
+                            className="inline-flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl bg-brand px-4 py-3 text-sm font-semibold text-white transition hover:brightness-105"
+                          >
+                            <LogIn className="h-4 w-4 text-white" aria-hidden="true" />
+                            <span>{t.signInBtn}</span>
+                          </motion.button>
+                          <motion.button
+                            type="button"
+                            whileHover={{ scale: 1.02, y: -1 }}
+                            whileTap={{ scale: 0.97 }}
+                            transition={SPRING_SNAPPY}
+                            onClick={() => setAuthModal((prev) => ({ ...prev, open: false }))}
+                            className="inline-flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl border border-outline bg-surface-raised px-4 py-3 text-sm font-semibold text-ink transition hover:border-brand"
+                          >
+                            <Clock className="h-4 w-4 text-muted" aria-hidden="true" />
+                            <span>{t.laterBtn}</span>
+                          </motion.button>
+                        </div>
+                      </motion.div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
 
                 {/* Live Toast Notifications Viewport */}
                 <div
@@ -643,26 +669,34 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
                   role="status"
                   aria-live="polite"
                 >
-                  {toasts.map((toast) => (
-                    <div
-                      key={toast.id}
-                      className={`pointer-events-auto rounded-xl border px-4 py-3 text-sm font-semibold shadow-lg transition ${
-                        toast.tone === "success"
-                          ? "border-success/30 bg-success-tint text-success"
-                          : toast.tone === "error"
-                            ? "border-danger/30 bg-danger-tint text-danger"
-                            : "border-outline bg-surface text-ink"
-                      }`}
-                    >
-                      {toast.message}
-                    </div>
-                  ))}
+                  <AnimatePresence initial={false}>
+                    {toasts.map((toast) => (
+                      <motion.div
+                        key={toast.id}
+                        layout
+                        initial={{ opacity: 0, y: 16, scale: 0.94 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        exit={{ opacity: 0, y: 10, scale: 0.94 }}
+                        transition={{ duration: 0.22, ease: MOTION_EASE }}
+                        className={`pointer-events-auto rounded-xl border px-4 py-3 text-sm font-semibold shadow-lg ${
+                          toast.tone === "success"
+                            ? "border-success/30 bg-success-tint text-success"
+                            : toast.tone === "error"
+                              ? "border-danger/30 bg-danger-tint text-danger"
+                              : "border-outline bg-surface text-ink"
+                        }`}
+                      >
+                        {toast.message}
+                      </motion.div>
+                    ))}
+                  </AnimatePresence>
                 </div>
               </FavoritesContext.Provider>
             </CartContext.Provider>
           </AuthContext.Provider>
         </ToastContext.Provider>
       </LocaleContext.Provider>
+      </MotionConfig>
     </ThemeProvider>
   );
 }

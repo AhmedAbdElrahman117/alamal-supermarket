@@ -1,14 +1,21 @@
 "use client";
 
 import React, { useEffect } from "react";
-import Link from "next/link";
 import Image from "next/image";
+import { motion } from "motion/react";
 import { ArrowRight, Percent, Sparkles, Tag, Truck } from "lucide-react";
 import type { CategoryRow, OfferWithLinks, ProductRow } from "@/lib/catalog/types";
 import { ProductCard } from "./ProductCard";
 import { setCache } from "@/lib/cache/local-cache";
 import { formatEgp, formatShortDate, interpolate } from "@/lib/i18n/formatters";
 import { useLocale } from "@/providers/AppProviders";
+import {
+  MotionSection,
+  MotionStaggerGrid,
+  MotionStaggerItem,
+  SPRING_SNAPPY,
+  TransitionLink,
+} from "@/components/motion/MotionPrimitives";
 
 interface HomeViewProps {
   categories: CategoryRow[];
@@ -51,20 +58,24 @@ export function HomeView({
           </p>
 
           <div className="flex flex-wrap items-center gap-3 pt-1">
-            <Link
-              href="/category/all"
-              className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-brand px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:brightness-105"
-            >
-              <span>{t.heroPrimaryCta}</span>
-              <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
-            </Link>
-            <Link
-              href="/offers"
-              className="inline-flex min-h-12 items-center gap-2 rounded-xl border border-outline bg-surface-raised px-5 py-3 text-sm font-semibold text-ink transition hover:border-brand hover:text-brand"
-            >
-              <Tag className="h-4 w-4 text-brand" aria-hidden="true" />
-              <span>{t.heroSecondaryCta}</span>
-            </Link>
+            <motion.div whileHover={{ scale: 1.03, y: -1 }} whileTap={{ scale: 0.97 }} transition={SPRING_SNAPPY}>
+              <TransitionLink
+                href="/category/all"
+                className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-brand px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:brightness-105"
+              >
+                <span>{t.heroPrimaryCta}</span>
+                <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
+              </TransitionLink>
+            </motion.div>
+            <motion.div whileHover={{ scale: 1.03, y: -1 }} whileTap={{ scale: 0.97 }} transition={SPRING_SNAPPY}>
+              <TransitionLink
+                href="/offers"
+                className="inline-flex min-h-12 items-center gap-2 rounded-xl border border-outline bg-surface-raised px-5 py-3 text-sm font-semibold text-ink transition hover:border-brand hover:text-brand"
+              >
+                <Tag className="h-4 w-4 text-brand" aria-hidden="true" />
+                <span>{t.heroSecondaryCta}</span>
+              </TransitionLink>
+            </motion.div>
           </div>
 
           {/* Stats Row */}
@@ -103,7 +114,7 @@ export function HomeView({
       </section>
 
       {/* Shop by Aisle (6 Categories) */}
-      <section aria-labelledby="aisles-heading" className="space-y-5">
+      <MotionSection aria-labelledby="aisles-heading" className="space-y-5">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <h2 id="aisles-heading" className="font-display text-2xl font-bold text-ink sm:text-3xl">
@@ -111,49 +122,50 @@ export function HomeView({
             </h2>
             <p className="mt-1 text-sm text-muted">{t.shopByAisleSubtitle}</p>
           </div>
-          <Link
+          <TransitionLink
             href="/category/all"
             className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-strong hover:underline"
           >
             <span>{t.viewAll}</span>
             <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
-          </Link>
+          </TransitionLink>
         </div>
 
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+        <MotionStaggerGrid className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
           {categories.map((cat) => (
-            <Link
-              key={cat.id}
-              href={`/category/${cat.slug}`}
-              className="glow-card group flex flex-col overflow-hidden rounded-2xl p-2.5"
-            >
-              <div className="relative aspect-4/3 w-full overflow-hidden rounded-xl bg-surface-raised">
-                {cat.image_url && (
-                  <Image
-                    src={cat.image_url}
-                    alt={locale === "ar" ? cat.name_ar : cat.name_en}
-                    fill
-                    sizes="(max-width: 640px) 50vw, 180px"
-                    className="object-cover transition duration-300 group-hover:scale-105"
-                  />
-                )}
-              </div>
-              <div className="p-2 pt-2.5">
-                <h3 className="line-clamp-2 font-display text-sm font-bold text-ink group-hover:text-brand">
-                  {locale === "ar" ? cat.name_ar : cat.name_en}
-                </h3>
-                <p className="mt-1 text-xs text-subtle">
-                  {interpolate(t.itemsCountLabel, { count: cat.products_count })}
-                </p>
-              </div>
-            </Link>
+            <MotionStaggerItem key={cat.id} hoverLift>
+              <TransitionLink
+                href={`/category/${cat.slug}`}
+                className="glow-card group flex h-full flex-col overflow-hidden rounded-2xl p-2.5"
+              >
+                <div className="relative aspect-4/3 w-full overflow-hidden rounded-xl bg-surface-raised">
+                  {cat.image_url && (
+                    <Image
+                      src={cat.image_url}
+                      alt={locale === "ar" ? cat.name_ar : cat.name_en}
+                      fill
+                      sizes="(max-width: 640px) 50vw, 180px"
+                      className="object-cover transition duration-300 group-hover:scale-105"
+                    />
+                  )}
+                </div>
+                <div className="p-2 pt-2.5">
+                  <h3 className="line-clamp-2 font-display text-sm font-bold text-ink group-hover:text-brand">
+                    {locale === "ar" ? cat.name_ar : cat.name_en}
+                  </h3>
+                  <p className="mt-1 text-xs text-subtle">
+                    {interpolate(t.itemsCountLabel, { count: cat.products_count })}
+                  </p>
+                </div>
+              </TransitionLink>
+            </MotionStaggerItem>
           ))}
-        </div>
-      </section>
+        </MotionStaggerGrid>
+      </MotionSection>
 
       {/* Active Offers Strip */}
       {offers.length > 0 && (
-        <section aria-labelledby="offers-heading" className="space-y-5">
+        <MotionSection aria-labelledby="offers-heading" className="space-y-5">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <h2 id="offers-heading" className="font-display text-2xl font-bold text-ink sm:text-3xl">
@@ -161,16 +173,16 @@ export function HomeView({
               </h2>
               <p className="mt-1 text-sm text-muted">{t.featuredOffersSubtitle}</p>
             </div>
-            <Link
+            <TransitionLink
               href="/offers"
               className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-strong hover:underline"
             >
               <span>{t.viewAll}</span>
               <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
-            </Link>
+            </TransitionLink>
           </div>
 
-          <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+          <MotionStaggerGrid className="grid grid-cols-1 gap-5 md:grid-cols-2">
             {offers.slice(0, 4).map((offer) => {
               const href = offer.product
                 ? `/product/${offer.product.slug}`
@@ -184,46 +196,47 @@ export function HomeView({
                   : "";
 
               return (
-                <Link
-                  key={offer.id}
-                  href={href}
-                  className="glow-card group relative flex flex-col justify-between overflow-hidden rounded-2xl p-5 sm:flex-row sm:items-center sm:gap-5"
-                >
-                  <div className="relative z-10 flex-1 space-y-2">
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-danger-tint px-3 py-1 font-mono text-xs font-bold text-danger">
-                      <Percent className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span dir="ltr">{badgeLabel}</span>
-                    </span>
-                    <h3 className="font-display text-lg font-bold text-ink group-hover:text-brand">
-                      {locale === "ar" ? offer.title_ar : offer.title_en}
-                    </h3>
-                    <p className="line-clamp-2 text-xs leading-relaxed text-muted">
-                      {locale === "ar" ? offer.description_ar : offer.description_en}
-                    </p>
-                    <p className="text-xs font-semibold text-subtle">
-                      {interpolate(t.endsIn, { date: formatShortDate(offer.ends_at, locale) })}
-                    </p>
-                  </div>
-                  {offer.banner_url && (
-                    <div className="relative mt-4 h-28 w-full shrink-0 overflow-hidden rounded-xl bg-surface-raised sm:mt-0 sm:h-28 sm:w-40">
-                      <Image
-                        src={offer.banner_url}
-                        alt={locale === "ar" ? offer.title_ar : offer.title_en}
-                        fill
-                        sizes="180px"
-                        className="object-cover transition duration-300 group-hover:scale-105"
-                      />
+                <MotionStaggerItem key={offer.id} hoverLift>
+                  <TransitionLink
+                    href={href}
+                    className="glow-card group relative flex h-full flex-col justify-between overflow-hidden rounded-2xl p-5 sm:flex-row sm:items-center sm:gap-5"
+                  >
+                    <div className="relative z-10 flex-1 space-y-2">
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-danger-tint px-3 py-1 font-mono text-xs font-bold text-danger">
+                        <Percent className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span dir="ltr">{badgeLabel}</span>
+                      </span>
+                      <h3 className="font-display text-lg font-bold text-ink group-hover:text-brand">
+                        {locale === "ar" ? offer.title_ar : offer.title_en}
+                      </h3>
+                      <p className="line-clamp-2 text-xs leading-relaxed text-muted">
+                        {locale === "ar" ? offer.description_ar : offer.description_en}
+                      </p>
+                      <p className="text-xs font-semibold text-subtle">
+                        {interpolate(t.endsIn, { date: formatShortDate(offer.ends_at, locale) })}
+                      </p>
                     </div>
-                  )}
-                </Link>
+                    {offer.banner_url && (
+                      <div className="relative mt-4 h-28 w-full shrink-0 overflow-hidden rounded-xl bg-surface-raised sm:mt-0 sm:h-28 sm:w-40">
+                        <Image
+                          src={offer.banner_url}
+                          alt={locale === "ar" ? offer.title_ar : offer.title_en}
+                          fill
+                          sizes="180px"
+                          className="object-cover transition duration-300 group-hover:scale-105"
+                        />
+                      </div>
+                    )}
+                  </TransitionLink>
+                </MotionStaggerItem>
               );
             })}
-          </div>
-        </section>
+          </MotionStaggerGrid>
+        </MotionSection>
       )}
 
       {/* Popular Egyptian Products */}
-      <section aria-labelledby="popular-heading" className="space-y-5">
+      <MotionSection aria-labelledby="popular-heading" className="space-y-5">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="flex items-center gap-2.5">
             <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-tint text-brand">
@@ -236,21 +249,23 @@ export function HomeView({
               <p className="text-sm text-muted">{t.popularProductsSubtitle}</p>
             </div>
           </div>
-          <Link
+          <TransitionLink
             href="/category/all"
             className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-strong hover:underline"
           >
             <span>{t.viewAll}</span>
             <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
-          </Link>
+          </TransitionLink>
         </div>
 
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <MotionStaggerGrid className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {featuredProducts.map((product) => (
-            <ProductCard key={product.id} product={product} layout="grid" />
+            <MotionStaggerItem key={product.id}>
+              <ProductCard product={product} layout="grid" />
+            </MotionStaggerItem>
           ))}
-        </div>
-      </section>
+        </MotionStaggerGrid>
+      </MotionSection>
     </div>
   );
 }

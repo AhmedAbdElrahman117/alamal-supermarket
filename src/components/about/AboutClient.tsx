@@ -1,29 +1,40 @@
 "use client";
 
 import React from "react";
-import Link from "next/link";
 import Image from "next/image";
+import { motion } from "motion/react";
 import {
+  Apple,
   ArrowRight,
   BadgePercent,
   Clock,
+  Coffee,
+  Cookie,
   CreditCard,
   Globe,
   Leaf,
   Mail,
   MessageCircle,
+  Milk,
   Phone,
   ShieldCheck,
   ShoppingBasket,
+  Sparkles,
   Tag,
   Truck,
+  Wheat,
 } from "lucide-react";
-import type { CategoryRow } from "@/lib/catalog/types";
-import { interpolate } from "@/lib/i18n/formatters";
 import { useLocale } from "@/providers/AppProviders";
+import {
+  MotionSection,
+  MotionStaggerGrid,
+  MotionStaggerItem,
+  SPRING_SNAPPY,
+  TransitionLink,
+} from "@/components/motion/MotionPrimitives";
 
-export function AboutClient({ categories }: { categories: CategoryRow[] }) {
-  const { locale, t } = useLocale();
+export function AboutClient() {
+  const { t } = useLocale();
 
   const benefits = [
     { icon: Truck, title: t.aboutBenefit1Title, desc: t.aboutBenefit1Desc },
@@ -32,6 +43,45 @@ export function AboutClient({ categories }: { categories: CategoryRow[] }) {
     { icon: CreditCard, title: t.aboutBenefit4Title, desc: t.aboutBenefit4Desc },
     { icon: Leaf, title: t.aboutBenefit5Title, desc: t.aboutBenefit5Desc },
     { icon: Globe, title: t.aboutBenefit6Title, desc: t.aboutBenefit6Desc },
+  ];
+
+  const offerings = [
+    {
+      slug: "dairy-eggs",
+      icon: Milk,
+      title: t.aboutOffer1Title,
+      desc: t.aboutOffer1Desc,
+    },
+    {
+      slug: "pantry-grains",
+      icon: Wheat,
+      title: t.aboutOffer2Title,
+      desc: t.aboutOffer2Desc,
+    },
+    {
+      slug: "beverages",
+      icon: Coffee,
+      title: t.aboutOffer3Title,
+      desc: t.aboutOffer3Desc,
+    },
+    {
+      slug: "snacks-bakery",
+      icon: Cookie,
+      title: t.aboutOffer4Title,
+      desc: t.aboutOffer4Desc,
+    },
+    {
+      slug: "fresh-produce-meat",
+      icon: Apple,
+      title: t.aboutOffer5Title,
+      desc: t.aboutOffer5Desc,
+    },
+    {
+      slug: "household-care",
+      icon: Sparkles,
+      title: t.aboutOffer6Title,
+      desc: t.aboutOffer6Desc,
+    },
   ];
 
   return (
@@ -64,20 +114,24 @@ export function AboutClient({ categories }: { categories: CategoryRow[] }) {
           </div>
 
           <div className="flex flex-wrap items-center gap-3 pt-1">
-            <Link
-              href="/category/all"
-              className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-brand px-6 py-3 text-sm font-semibold text-white transition hover:brightness-105"
-            >
-              <span>{t.heroPrimaryCta}</span>
-              <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
-            </Link>
-            <Link
-              href="/offers"
-              className="inline-flex min-h-12 items-center gap-2 rounded-xl border border-outline bg-surface-raised px-5 py-3 text-sm font-semibold text-ink transition hover:border-brand hover:text-brand"
-            >
-              <Tag className="h-4 w-4 text-brand" aria-hidden="true" />
-              <span>{t.heroSecondaryCta}</span>
-            </Link>
+            <motion.div whileHover={{ scale: 1.03, y: -1 }} whileTap={{ scale: 0.97 }} transition={SPRING_SNAPPY}>
+              <TransitionLink
+                href="/category/all"
+                className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-brand px-6 py-3 text-sm font-semibold text-white transition hover:brightness-105"
+              >
+                <span>{t.heroPrimaryCta}</span>
+                <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
+              </TransitionLink>
+            </motion.div>
+            <motion.div whileHover={{ scale: 1.03, y: -1 }} whileTap={{ scale: 0.97 }} transition={SPRING_SNAPPY}>
+              <TransitionLink
+                href="/offers"
+                className="inline-flex min-h-12 items-center gap-2 rounded-xl border border-outline bg-surface-raised px-5 py-3 text-sm font-semibold text-ink transition hover:border-brand hover:text-brand"
+              >
+                <Tag className="h-4 w-4 text-brand" aria-hidden="true" />
+                <span>{t.heroSecondaryCta}</span>
+              </TransitionLink>
+            </motion.div>
           </div>
         </div>
 
@@ -94,7 +148,7 @@ export function AboutClient({ categories }: { categories: CategoryRow[] }) {
       </section>
 
       {/* 2. Benefits / Why Shop With Us */}
-      <section aria-labelledby="about-benefits-heading" className="space-y-6">
+      <MotionSection aria-labelledby="about-benefits-heading" className="space-y-6">
         <div>
           <h2
             id="about-benefits-heading"
@@ -105,75 +159,73 @@ export function AboutClient({ categories }: { categories: CategoryRow[] }) {
           <p className="mt-1 text-sm text-muted">{t.aboutBenefitsSubtitle}</p>
         </div>
 
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <MotionStaggerGrid className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {benefits.map(({ icon: Icon, title, desc }) => (
-            <article key={title} className="glow-card rounded-2xl p-6">
-              <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-brand-tint text-brand">
-                <Icon className="h-5 w-5" aria-hidden="true" />
-              </div>
-              <h3 className="font-display text-base font-bold text-ink">{title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-muted">{desc}</p>
-            </article>
+            <MotionStaggerItem key={title} hoverLift>
+              <article className="glow-card h-full rounded-2xl p-6">
+                <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-brand-tint text-brand">
+                  <Icon className="h-5 w-5" aria-hidden="true" />
+                </div>
+                <h3 className="font-display text-base font-bold text-ink">{title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-muted">{desc}</p>
+              </article>
+            </MotionStaggerItem>
           ))}
-        </div>
-      </section>
+        </MotionStaggerGrid>
+      </MotionSection>
 
-      {/* 3. What We Offer (Supermarket Aisles) */}
-      {categories.length > 0 && (
-        <section aria-labelledby="about-offer-heading" className="space-y-6">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <h2
-                id="about-offer-heading"
-                className="font-display text-2xl font-bold text-ink sm:text-3xl"
-              >
-                {t.aboutOfferTitle}
-              </h2>
-              <p className="mt-1 text-sm text-muted">{t.aboutOfferSubtitle}</p>
-            </div>
-            <Link
-              href="/category/all"
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-strong hover:underline"
+      {/* 3. What We Offer (Static Showcase) */}
+      <MotionSection aria-labelledby="about-offer-heading" className="space-y-6">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <h2
+              id="about-offer-heading"
+              className="font-display text-2xl font-bold text-ink sm:text-3xl"
             >
-              <span>{t.viewAll}</span>
-              <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
-            </Link>
+              {t.aboutOfferTitle}
+            </h2>
+            <p className="mt-1 text-sm text-muted">{t.aboutOfferSubtitle}</p>
           </div>
+          <TransitionLink
+            href="/category/all"
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-strong hover:underline"
+          >
+            <span>{t.viewAll}</span>
+            <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
+          </TransitionLink>
+        </div>
 
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
-            {categories.map((cat) => (
-              <Link
-                key={cat.id}
-                href={`/category/${cat.slug}`}
-                className="glow-card group flex flex-col overflow-hidden rounded-2xl p-2.5"
+        <MotionStaggerGrid className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {offerings.map(({ slug, icon: Icon, title, desc }) => (
+            <MotionStaggerItem key={slug} hoverLift>
+              <TransitionLink
+                href={`/category/${slug}`}
+                className="glow-card group flex h-full flex-col justify-between rounded-2xl p-6"
               >
-                <div className="relative aspect-4/3 w-full overflow-hidden rounded-xl bg-surface-raised">
-                  {cat.image_url && (
-                    <Image
-                      src={cat.image_url}
-                      alt={locale === "ar" ? cat.name_ar : cat.name_en}
-                      fill
-                      sizes="(max-width: 640px) 50vw, 180px"
-                      className="object-cover transition duration-300 group-hover:scale-105"
-                    />
-                  )}
-                </div>
-                <div className="p-2 pt-2.5">
-                  <h3 className="line-clamp-2 font-display text-sm font-bold text-ink group-hover:text-brand">
-                    {locale === "ar" ? cat.name_ar : cat.name_en}
+                <div>
+                  <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-brand-tint text-brand transition-transform group-hover:scale-105">
+                    <Icon className="h-5 w-5" aria-hidden="true" />
+                  </div>
+                  <h3 className="font-display text-base font-bold text-ink transition-colors group-hover:text-brand">
+                    {title}
                   </h3>
-                  <p className="mt-1 text-xs text-subtle">
-                    {interpolate(t.itemsCountLabel, { count: cat.products_count })}
-                  </p>
+                  <p className="mt-2 text-sm leading-relaxed text-muted">{desc}</p>
                 </div>
-              </Link>
-            ))}
-          </div>
-        </section>
-      )}
+                <span className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-brand-strong">
+                  <span>{t.navCategories}</span>
+                  <ArrowRight
+                    className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1"
+                    aria-hidden="true"
+                  />
+                </span>
+              </TransitionLink>
+            </MotionStaggerItem>
+          ))}
+        </MotionStaggerGrid>
+      </MotionSection>
 
       {/* 4. Contact Info (Zero Maps / Text & Direct Channels Only) */}
-      <section aria-labelledby="about-contact-heading" className="space-y-6">
+      <MotionSection aria-labelledby="about-contact-heading" className="space-y-6">
         <div>
           <h2
             id="about-contact-heading"
@@ -184,77 +236,85 @@ export function AboutClient({ categories }: { categories: CategoryRow[] }) {
           <p className="mt-1 text-sm text-muted">{t.aboutContactSubtitle}</p>
         </div>
 
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          <a
-            href="tel:+201001234567"
-            className="glow-card flex flex-col justify-between rounded-2xl p-5"
-          >
-            <div>
-              <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-brand-tint text-brand">
-                <Phone className="h-5 w-5" aria-hidden="true" />
+        <MotionStaggerGrid className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <MotionStaggerItem hoverLift>
+            <a
+              href="tel:+201000512414"
+              className="glow-card flex h-full flex-col justify-between rounded-2xl p-5"
+            >
+              <div>
+                <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-brand-tint text-brand">
+                  <Phone className="h-5 w-5" aria-hidden="true" />
+                </div>
+                <h3 className="font-display text-sm font-bold text-ink">
+                  {t.aboutContactPhoneTitle}
+                </h3>
+                <p className="mt-1 text-xs text-muted">{t.aboutContactPhoneDesc}</p>
               </div>
-              <h3 className="font-display text-sm font-bold text-ink">
-                {t.aboutContactPhoneTitle}
-              </h3>
-              <p className="mt-1 text-xs text-muted">{t.aboutContactPhoneDesc}</p>
-            </div>
-            <p className="ltr-isolate mt-4 font-mono text-sm font-bold text-brand-strong">
-              +20 100 123 4567
-            </p>
-          </a>
+              <p className="ltr-isolate mt-4 font-mono text-sm font-bold text-brand-strong">
+                01000512414
+              </p>
+            </a>
+          </MotionStaggerItem>
 
-          <a
-            href="https://wa.me/201001234567"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="glow-card flex flex-col justify-between rounded-2xl p-5"
-          >
-            <div>
-              <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-success-tint text-success">
-                <MessageCircle className="h-5 w-5" aria-hidden="true" />
+          <MotionStaggerItem hoverLift>
+            <a
+              href="https://wa.me/201000512414"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="glow-card flex h-full flex-col justify-between rounded-2xl p-5"
+            >
+              <div>
+                <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-success-tint text-success">
+                  <MessageCircle className="h-5 w-5" aria-hidden="true" />
+                </div>
+                <h3 className="font-display text-sm font-bold text-ink">
+                  {t.aboutContactWhatsappTitle}
+                </h3>
+                <p className="mt-1 text-xs text-muted">{t.aboutContactWhatsappDesc}</p>
               </div>
-              <h3 className="font-display text-sm font-bold text-ink">
-                {t.aboutContactWhatsappTitle}
-              </h3>
-              <p className="mt-1 text-xs text-muted">{t.aboutContactWhatsappDesc}</p>
-            </div>
-            <p className="ltr-isolate mt-4 font-mono text-sm font-bold text-success">
-              0100 123 4567
-            </p>
-          </a>
+              <p className="ltr-isolate mt-4 font-mono text-sm font-bold text-success">
+                01000512414
+              </p>
+            </a>
+          </MotionStaggerItem>
 
-          <a
-            href="mailto:support@elamalmarket.eg"
-            className="glow-card flex flex-col justify-between rounded-2xl p-5"
-          >
-            <div>
-              <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-brand-tint text-brand">
-                <Mail className="h-5 w-5" aria-hidden="true" />
+          <MotionStaggerItem hoverLift>
+            <a
+              href="mailto:alamalmarket@gmail.com"
+              className="glow-card flex h-full flex-col justify-between rounded-2xl p-5"
+            >
+              <div>
+                <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-brand-tint text-brand">
+                  <Mail className="h-5 w-5" aria-hidden="true" />
+                </div>
+                <h3 className="font-display text-sm font-bold text-ink">
+                  {t.aboutContactEmailTitle}
+                </h3>
+                <p className="mt-1 text-xs text-muted">{t.aboutContactEmailDesc}</p>
               </div>
-              <h3 className="font-display text-sm font-bold text-ink">
-                {t.aboutContactEmailTitle}
-              </h3>
-              <p className="mt-1 text-xs text-muted">{t.aboutContactEmailDesc}</p>
-            </div>
-            <p className="ltr-isolate mt-4 truncate font-mono text-sm font-bold text-brand-strong">
-              support@elamalmarket.eg
-            </p>
-          </a>
+              <p className="ltr-isolate mt-4 truncate font-mono text-sm font-bold text-brand-strong">
+                alamalmarket@gmail.com
+              </p>
+            </a>
+          </MotionStaggerItem>
 
-          <article className="glow-card flex flex-col justify-between rounded-2xl p-5">
-            <div>
-              <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-brand-tint text-brand">
-                <Clock className="h-5 w-5" aria-hidden="true" />
+          <MotionStaggerItem hoverLift>
+            <article className="glow-card flex h-full flex-col justify-between rounded-2xl p-5">
+              <div>
+                <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-brand-tint text-brand">
+                  <Clock className="h-5 w-5" aria-hidden="true" />
+                </div>
+                <h3 className="font-display text-sm font-bold text-ink">
+                  {t.aboutContactHoursTitle}
+                </h3>
+                <p className="mt-1 text-xs text-muted">{t.aboutContactHoursDesc}</p>
               </div>
-              <h3 className="font-display text-sm font-bold text-ink">
-                {t.aboutContactHoursTitle}
-              </h3>
-              <p className="mt-1 text-xs text-muted">{t.aboutContactHoursDesc}</p>
-            </div>
-            <p className="mt-4 text-xs font-bold text-ink">{t.aboutContactHoursValue}</p>
-          </article>
-        </div>
-      </section>
+              <p className="mt-4 text-xs font-bold text-ink">{t.aboutContactHoursValue}</p>
+            </article>
+          </MotionStaggerItem>
+        </MotionStaggerGrid>
+      </MotionSection>
     </div>
   );
 }

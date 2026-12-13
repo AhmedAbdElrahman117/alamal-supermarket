@@ -1,12 +1,18 @@
 "use client";
 
 import React, { useEffect, useRef } from "react";
-import Link from "next/link";
+import { motion } from "motion/react";
 import { Clock, Heart, LogIn, RefreshCw, Star, Truck } from "lucide-react";
 import type { ProductRow } from "@/lib/catalog/types";
 import { ProductCard } from "./ProductCard";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { useAuth, useFavorites, useLocale } from "@/providers/AppProviders";
+import {
+  MotionStaggerGrid,
+  MotionStaggerItem,
+  SPRING_SNAPPY,
+  TransitionLink,
+} from "@/components/motion/MotionPrimitives";
 
 interface FavoritesViewProps {
   initialProducts: ProductRow[];
@@ -59,20 +65,24 @@ export function FavoritesView({ initialProducts, initialAuthenticated }: Favorit
         </ul>
 
         <div className="mt-6 flex flex-col gap-2.5 sm:flex-row">
-          <Link
-            href="/auth/login?next=%2Ffavorites"
-            className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-brand px-4 py-3 text-sm font-semibold text-white transition hover:brightness-105"
-          >
-            <LogIn className="h-4 w-4 text-white" aria-hidden="true" />
-            <span>{t.signInBtn}</span>
-          </Link>
-          <Link
-            href="/category/all"
-            className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl border border-outline bg-surface-raised px-4 py-3 text-sm font-semibold text-ink transition hover:border-brand"
-          >
-            <Clock className="h-4 w-4 text-muted" aria-hidden="true" />
-            <span>{t.laterBtn}</span>
-          </Link>
+          <motion.div className="flex-1" whileHover={{ scale: 1.02, y: -1 }} whileTap={{ scale: 0.97 }} transition={SPRING_SNAPPY}>
+            <TransitionLink
+              href="/auth/login?next=%2Ffavorites"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-brand px-4 py-3 text-sm font-semibold text-white transition hover:brightness-105"
+            >
+              <LogIn className="h-4 w-4 text-white" aria-hidden="true" />
+              <span>{t.signInBtn}</span>
+            </TransitionLink>
+          </motion.div>
+          <motion.div className="flex-1" whileHover={{ scale: 1.02, y: -1 }} whileTap={{ scale: 0.97 }} transition={SPRING_SNAPPY}>
+            <TransitionLink
+              href="/category/all"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-outline bg-surface-raised px-4 py-3 text-sm font-semibold text-ink transition hover:border-brand"
+            >
+              <Clock className="h-4 w-4 text-muted" aria-hidden="true" />
+              <span>{t.laterBtn}</span>
+            </TransitionLink>
+          </motion.div>
         </div>
       </section>
     );
@@ -96,11 +106,13 @@ export function FavoritesView({ initialProducts, initialAuthenticated }: Favorit
           actionLabel={t.startShopping}
         />
       ) : (
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <MotionStaggerGrid className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {visibleProducts.map((product) => (
-            <ProductCard key={product.id} product={product} layout="grid" />
+            <MotionStaggerItem key={product.id}>
+              <ProductCard product={product} layout="grid" />
+            </MotionStaggerItem>
           ))}
-        </div>
+        </MotionStaggerGrid>
       )}
     </div>
   );

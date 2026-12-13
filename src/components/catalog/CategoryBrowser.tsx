@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
-import Link from "next/link";
+import { motion } from "motion/react";
 import { LayoutGrid, List, Search, SearchX } from "lucide-react";
 import type { CategoryRow, ProductRow } from "@/lib/catalog/types";
 import { ProductCard } from "./ProductCard";
@@ -9,6 +9,12 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { getLayoutPref, setCache, setLayoutPref } from "@/lib/cache/local-cache";
 import { interpolate } from "@/lib/i18n/formatters";
 import { useLocale } from "@/providers/AppProviders";
+import {
+  MotionStaggerGrid,
+  MotionStaggerItem,
+  SPRING_SNAPPY,
+  TransitionLink,
+} from "@/components/motion/MotionPrimitives";
 
 type SortMode = "featured" | "price_asc" | "price_desc" | "rating" | "name";
 
@@ -105,57 +111,77 @@ export function CategoryBrowser({
             type="button"
             onClick={() => handleLayoutChange("grid")}
             aria-pressed={layout === "grid"}
-            className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
-              layout === "grid"
-                ? "bg-brand text-white"
-                : "text-muted hover:text-ink"
+            className={`relative inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+              layout === "grid" ? "text-white" : "text-muted hover:text-ink"
             }`}
           >
-            <LayoutGrid className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>{t.gridView}</span>
+            {layout === "grid" && (
+              <motion.span
+                layoutId="catalog-layout-pill"
+                transition={SPRING_SNAPPY}
+                aria-hidden="true"
+                className="absolute inset-0 rounded-lg bg-brand"
+              />
+            )}
+            <LayoutGrid className="relative z-10 h-3.5 w-3.5" aria-hidden="true" />
+            <span className="relative z-10">{t.gridView}</span>
           </button>
           <button
             type="button"
             onClick={() => handleLayoutChange("list")}
             aria-pressed={layout === "list"}
-            className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
-              layout === "list"
-                ? "bg-brand text-white"
-                : "text-muted hover:text-ink"
+            className={`relative inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+              layout === "list" ? "text-white" : "text-muted hover:text-ink"
             }`}
           >
-            <List className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>{t.listView}</span>
+            {layout === "list" && (
+              <motion.span
+                layoutId="catalog-layout-pill"
+                transition={SPRING_SNAPPY}
+                aria-hidden="true"
+                className="absolute inset-0 rounded-lg bg-brand"
+              />
+            )}
+            <List className="relative z-10 h-3.5 w-3.5" aria-hidden="true" />
+            <span className="relative z-10">{t.listView}</span>
           </button>
         </div>
       </header>
 
       {/* Category Pills */}
       <nav aria-label="Supermarket aisles" className="flex flex-wrap items-center gap-2">
-        <Link
-          href="/category/all"
-          className={`rounded-full border px-4 py-2 text-xs font-semibold transition ${
-            !activeCategory
-              ? "border-brand bg-brand text-white"
-              : "border-outline bg-surface text-ink hover:border-brand hover:text-brand"
-          }`}
-        >
-          {t.allCategories}
-        </Link>
+        <motion.div whileHover={{ scale: 1.03, y: -1 }} whileTap={{ scale: 0.96 }} transition={SPRING_SNAPPY}>
+          <TransitionLink
+            href="/category/all"
+            className={`relative inline-block rounded-full border px-4 py-2 text-xs font-semibold transition-colors ${
+              !activeCategory
+                ? "border-brand bg-brand text-white shadow-xs"
+                : "border-outline bg-surface text-ink hover:border-brand hover:text-brand"
+            }`}
+          >
+            {t.allCategories}
+          </TransitionLink>
+        </motion.div>
         {categories.map((cat) => {
           const isCurrent = activeCategory?.slug === cat.slug;
           return (
-            <Link
+            <motion.div
               key={cat.id}
-              href={`/category/${cat.slug}`}
-              className={`rounded-full border px-4 py-2 text-xs font-semibold transition ${
-                isCurrent
-                  ? "border-brand bg-brand text-white"
-                  : "border-outline bg-surface text-ink hover:border-brand hover:text-brand"
-              }`}
+              whileHover={{ scale: 1.03, y: -1 }}
+              whileTap={{ scale: 0.96 }}
+              transition={SPRING_SNAPPY}
             >
-              {locale === "ar" ? cat.name_ar : cat.name_en} ({cat.products_count})
-            </Link>
+              <TransitionLink
+                href={`/category/${cat.slug}`}
+                className={`relative inline-block rounded-full border px-4 py-2 text-xs font-semibold transition-colors ${
+                  isCurrent
+                    ? "border-brand bg-brand text-white shadow-xs"
+                    : "border-outline bg-surface text-ink hover:border-brand hover:text-brand"
+                }`}
+              >
+                {locale === "ar" ? cat.name_ar : cat.name_en} ({cat.products_count})
+              </TransitionLink>
+            </motion.div>
           );
         })}
       </nav>
@@ -191,18 +217,21 @@ export function CategoryBrowser({
               ["name", t.sortName],
             ] as Array<[SortMode, string]>
           ).map(([mode, label]) => (
-            <button
+            <motion.button
               key={mode}
               type="button"
+              whileHover={{ scale: 1.04, y: -1 }}
+              whileTap={{ scale: 0.95 }}
+              transition={SPRING_SNAPPY}
               onClick={() => setSort(mode)}
-              className={`cursor-pointer rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
+              className={`relative cursor-pointer rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${
                 sort === mode
-                  ? "border-brand bg-brand text-white"
+                  ? "border-brand bg-brand text-white shadow-xs"
                   : "border-outline bg-surface text-ink hover:border-brand hover:text-brand"
               }`}
             >
               {label}
-            </button>
+            </motion.button>
           ))}
         </div>
       </div>
@@ -220,17 +249,21 @@ export function CategoryBrowser({
           }}
         />
       ) : layout === "list" ? (
-        <div className="flex flex-col gap-3.5">
+        <MotionStaggerGrid className="flex flex-col gap-3.5">
           {filteredProducts.map((product) => (
-            <ProductCard key={product.id} product={product} layout="list" />
+            <MotionStaggerItem key={product.id}>
+              <ProductCard product={product} layout="list" />
+            </MotionStaggerItem>
           ))}
-        </div>
+        </MotionStaggerGrid>
       ) : (
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <MotionStaggerGrid className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {filteredProducts.map((product) => (
-            <ProductCard key={product.id} product={product} layout="grid" />
+            <MotionStaggerItem key={product.id}>
+              <ProductCard product={product} layout="grid" />
+            </MotionStaggerItem>
           ))}
-        </div>
+        </MotionStaggerGrid>
       )}
     </div>
   );

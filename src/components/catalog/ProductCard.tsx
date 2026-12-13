@@ -1,12 +1,13 @@
 "use client";
 
 import React from "react";
-import Link from "next/link";
 import Image from "next/image";
+import { motion } from "motion/react";
 import { Eye, Heart, Minus, Plus, ShoppingCart, Star, Trash2 } from "lucide-react";
 import type { ProductRow } from "@/lib/catalog/types";
 import { formatEgp, formatInteger, getDiscountPercent, interpolate } from "@/lib/i18n/formatters";
 import { useCart, useFavorites, useLocale, useToast } from "@/providers/AppProviders";
+import { SPRING_SNAPPY, TransitionLink } from "@/components/motion/MotionPrimitives";
 
 interface ProductCardProps {
   product: ProductRow;
@@ -49,32 +50,45 @@ export function ProductCard({ product, layout = "grid" }: ProductCardProps) {
 
   if (layout === "list") {
     return (
-      <article className="glow-card flex flex-col gap-4 rounded-2xl p-3.5 sm:flex-row sm:items-center">
-        <div className="relative h-28 w-full shrink-0 overflow-hidden rounded-xl bg-surface-raised sm:h-28 sm:w-36">
-          <Image
-            src={product.image_url}
-            alt={name}
-            fill
-            sizes="160px"
-            className="object-cover"
-          />
+      <motion.article
+        layout
+        whileHover={{ y: -3 }}
+        transition={SPRING_SNAPPY}
+        className="glow-card flex flex-col gap-4 rounded-2xl p-3.5 sm:flex-row sm:items-center"
+      >
+        <div
+          style={{ viewTransitionName: `product-image-${product.slug}` }}
+          className="relative h-28 w-full shrink-0 overflow-hidden rounded-xl bg-surface-raised sm:h-28 sm:w-36"
+        >
+          <TransitionLink href={`/product/${product.slug}`} className="block h-full w-full">
+            <Image
+              src={product.image_url}
+              alt={name}
+              fill
+              sizes="160px"
+              className="object-cover transition duration-300 hover:scale-105"
+            />
+          </TransitionLink>
           {discountPercent && (
             <span className="discount-ribbon is-compact" dir="ltr">
               -{discountPercent}%
             </span>
           )}
-          <button
+          <motion.button
             type="button"
+            whileHover={{ scale: 1.12 }}
+            whileTap={{ scale: 0.82 }}
+            transition={SPRING_SNAPPY}
             onClick={() => void toggleFavorite(product.id)}
             aria-pressed={favorited}
             aria-label={favorited ? t.removeFavoriteAria : t.addFavoriteAria}
-            className="absolute end-2 top-2 z-10 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-surface/90 shadow-sm backdrop-blur-xs transition hover:scale-105"
+            className="absolute end-2 top-2 z-10 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-surface/90 shadow-sm backdrop-blur-xs"
           >
             <Heart
-              className={`h-4 w-4 ${favorited ? "fill-heart text-heart" : "text-muted"}`}
+              className={`h-4 w-4 transition-colors ${favorited ? "fill-heart text-heart" : "text-muted"}`}
               aria-hidden="true"
             />
-          </button>
+          </motion.button>
         </div>
 
         <div className="min-w-0 flex-1 space-y-1.5">
@@ -94,11 +108,11 @@ export function ProductCard({ product, layout = "grid" }: ProductCardProps) {
           </div>
 
           <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <Link href={`/product/${product.slug}`} className="group">
+            <TransitionLink href={`/product/${product.slug}`} className="group">
               <h3 className="font-display text-base font-bold text-ink transition group-hover:text-brand">
                 {name}
               </h3>
-            </Link>
+            </TransitionLink>
             <div className="ltr-isolate flex items-baseline gap-2 font-mono">
               {hasSale && (
                 <span className="text-xs text-subtle line-through">
@@ -119,54 +133,75 @@ export function ProductCard({ product, layout = "grid" }: ProductCardProps) {
         <div className="flex shrink-0 items-center gap-2 sm:flex-col sm:items-stretch">
           {qty > 0 ? (
             <div className="inline-flex h-10 items-center justify-between gap-2 rounded-full bg-stepper-bg px-2 text-stepper-fg">
-              <button
+              <motion.button
                 type="button"
+                whileTap={{ scale: 0.85 }}
                 onClick={() => (qty === 1 ? removeItem(product.id) : setQuantity(product.id, qty - 1))}
                 aria-label="Decrease quantity"
                 className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full hover:bg-white/15"
               >
                 {qty === 1 ? <Trash2 className="h-3.5 w-3.5" /> : <Minus className="h-3.5 w-3.5" />}
-              </button>
-              <span className="ltr-isolate min-w-5 text-center font-mono text-sm font-bold">
+              </motion.button>
+              <motion.span
+                key={qty}
+                initial={{ scale: 0.75 }}
+                animate={{ scale: 1 }}
+                transition={SPRING_SNAPPY}
+                className="ltr-isolate min-w-5 text-center font-mono text-sm font-bold"
+              >
                 {formatInteger(qty)}
-              </span>
-              <button
+              </motion.span>
+              <motion.button
                 type="button"
+                whileTap={{ scale: 0.85 }}
                 onClick={() => setQuantity(product.id, qty + 1)}
                 disabled={qty >= product.stock_quantity}
                 aria-label="Increase quantity"
                 className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full hover:bg-white/15 disabled:opacity-40"
               >
                 <Plus className="h-3.5 w-3.5" />
-              </button>
+              </motion.button>
             </div>
           ) : (
-            <button
+            <motion.button
               type="button"
+              whileHover={{ scale: 1.03 }}
+              whileTap={{ scale: 0.96 }}
+              transition={SPRING_SNAPPY}
               onClick={handleAdd}
               disabled={outOfStock}
               className="inline-flex h-10 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-brand px-4 text-xs font-semibold text-white transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <ShoppingCart className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{outOfStock ? t.outOfStock : t.addToCart}</span>
-            </button>
+            </motion.button>
           )}
-          <Link
-            href={`/product/${product.slug}`}
-            className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-outline bg-surface-raised px-3 text-xs font-semibold text-ink transition hover:border-brand hover:text-brand"
-          >
-            <Eye className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>{t.showDetails}</span>
-          </Link>
+          <motion.div whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.96 }} transition={SPRING_SNAPPY}>
+            <TransitionLink
+              href={`/product/${product.slug}`}
+              className="inline-flex h-10 w-full shrink-0 items-center justify-center gap-1.5 rounded-xl border border-outline bg-surface-raised px-3 text-xs font-semibold text-ink transition hover:border-brand hover:text-brand"
+            >
+              <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{t.showDetails}</span>
+            </TransitionLink>
+          </motion.div>
         </div>
-      </article>
+      </motion.article>
     );
   }
 
   return (
-    <article className="glow-card flex flex-col overflow-hidden rounded-2xl p-2.5">
-      <div className="relative aspect-4/3 w-full overflow-hidden rounded-xl bg-surface-raised">
-        <Link href={`/product/${product.slug}`} className="block h-full w-full">
+    <motion.article
+      layout
+      whileHover={{ y: -4 }}
+      transition={SPRING_SNAPPY}
+      className="glow-card flex flex-col overflow-hidden rounded-2xl p-2.5"
+    >
+      <div
+        style={{ viewTransitionName: `product-image-${product.slug}` }}
+        className="relative aspect-4/3 w-full overflow-hidden rounded-xl bg-surface-raised"
+      >
+        <TransitionLink href={`/product/${product.slug}`} className="block h-full w-full">
           <Image
             src={product.image_url}
             alt={name}
@@ -174,24 +209,27 @@ export function ProductCard({ product, layout = "grid" }: ProductCardProps) {
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
             className="object-cover transition duration-300 hover:scale-105"
           />
-        </Link>
+        </TransitionLink>
         {discountPercent && (
           <span className="discount-ribbon" dir="ltr">
             -{discountPercent}% OFF
           </span>
         )}
-        <button
+        <motion.button
           type="button"
+          whileHover={{ scale: 1.12 }}
+          whileTap={{ scale: 0.82 }}
+          transition={SPRING_SNAPPY}
           onClick={() => void toggleFavorite(product.id)}
           aria-pressed={favorited}
           aria-label={favorited ? t.removeFavoriteAria : t.addFavoriteAria}
-          className="absolute end-2.5 top-2.5 z-10 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-surface/92 shadow-sm backdrop-blur-xs transition hover:scale-105"
+          className="absolute end-2.5 top-2.5 z-10 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-surface/92 shadow-sm backdrop-blur-xs"
         >
           <Heart
-            className={`h-4 w-4 ${favorited ? "fill-heart text-heart" : "text-muted"}`}
+            className={`h-4 w-4 transition-colors ${favorited ? "fill-heart text-heart" : "text-muted"}`}
             aria-hidden="true"
           />
-        </button>
+        </motion.button>
         {(outOfStock || lowStock) && (
           <span
             className={`absolute bottom-2 start-2 rounded-full px-2.5 py-0.5 text-[11px] font-semibold backdrop-blur-xs ${
@@ -215,11 +253,11 @@ export function ProductCard({ product, layout = "grid" }: ProductCardProps) {
           </span>
         </div>
 
-        <Link href={`/product/${product.slug}`} className="group">
+        <TransitionLink href={`/product/${product.slug}`} className="group">
           <h3 className="line-clamp-2 font-display text-sm font-bold leading-snug text-ink transition group-hover:text-brand sm:text-base">
             {name}
           </h3>
-        </Link>
+        </TransitionLink>
 
         <div className="mt-2 flex items-center justify-between gap-2">
           <div className="ltr-isolate flex flex-wrap items-baseline gap-1.5 font-mono">
@@ -243,46 +281,61 @@ export function ProductCard({ product, layout = "grid" }: ProductCardProps) {
         <div className="mt-auto flex items-center gap-2 pt-3.5">
           {qty > 0 ? (
             <div className="flex h-10 flex-1 items-center justify-between rounded-full bg-stepper-bg px-2 text-stepper-fg">
-              <button
+              <motion.button
                 type="button"
+                whileTap={{ scale: 0.85 }}
                 onClick={() => (qty === 1 ? removeItem(product.id) : setQuantity(product.id, qty - 1))}
                 aria-label="Decrease quantity"
                 className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full hover:bg-white/15"
               >
                 {qty === 1 ? <Trash2 className="h-3.5 w-3.5" /> : <Minus className="h-3.5 w-3.5" />}
-              </button>
-              <span className="ltr-isolate font-mono text-sm font-bold">{formatInteger(qty)}</span>
-              <button
+              </motion.button>
+              <motion.span
+                key={qty}
+                initial={{ scale: 0.75 }}
+                animate={{ scale: 1 }}
+                transition={SPRING_SNAPPY}
+                className="ltr-isolate font-mono text-sm font-bold"
+              >
+                {formatInteger(qty)}
+              </motion.span>
+              <motion.button
                 type="button"
+                whileTap={{ scale: 0.85 }}
                 onClick={() => setQuantity(product.id, qty + 1)}
                 disabled={qty >= product.stock_quantity}
                 aria-label="Increase quantity"
                 className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full hover:bg-white/15 disabled:opacity-40"
               >
                 <Plus className="h-3.5 w-3.5" />
-              </button>
+              </motion.button>
             </div>
           ) : (
-            <button
+            <motion.button
               type="button"
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.96 }}
+              transition={SPRING_SNAPPY}
               onClick={handleAdd}
               disabled={outOfStock}
               className="inline-flex h-10 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-brand px-3 text-xs font-semibold text-white transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <ShoppingCart className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{outOfStock ? t.outOfStock : t.addToCart}</span>
-            </button>
+            </motion.button>
           )}
 
-          <Link
-            href={`/product/${product.slug}`}
-            aria-label={`${t.showDetails} ${name}`}
-            className="inline-flex h-10 items-center justify-center rounded-xl border border-outline bg-surface-raised px-3 text-xs font-semibold text-ink transition hover:border-brand hover:text-brand"
-          >
-            <Eye className="h-4 w-4" aria-hidden="true" />
-          </Link>
+          <motion.div whileHover={{ scale: 1.06 }} whileTap={{ scale: 0.93 }} transition={SPRING_SNAPPY}>
+            <TransitionLink
+              href={`/product/${product.slug}`}
+              aria-label={`${t.showDetails} ${name}`}
+              className="inline-flex h-10 items-center justify-center rounded-xl border border-outline bg-surface-raised px-3 text-xs font-semibold text-ink transition hover:border-brand hover:text-brand"
+            >
+              <Eye className="h-4 w-4" aria-hidden="true" />
+            </TransitionLink>
+          </motion.div>
         </div>
       </div>
-    </article>
+    </motion.article>
   );
 }
