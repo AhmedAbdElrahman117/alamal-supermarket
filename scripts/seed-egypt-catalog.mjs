@@ -1,29 +1,35 @@
 #!/usr/bin/env node
 /**
- * El Amal Market — Real-Photo Egyptian Supermarket Catalog Seeder
- * (Uploads ALL product & category images directly into Supabase Storage `product-images`)
+ * El Amal Market — Real-Photo Egyptian Supermarket Catalog Seeder (Cloudinary + Supabase)
  *
  * 1. Fetches real photographed Egyptian supermarket products (original packaging images,
  *    e.g., V7 cans, Juhayna cartons, El Doha bags, Chipsy, Persil, Pampers) from:
  *      - Open Food Facts (eg.openfoodfacts.org / world.openfoodfacts.org)
  *      - Open Beauty Facts (world.openbeautyfacts.org)
  *      - Open Products Facts (world.openproductsfacts.org)
- * 2. Downloads each verified image and uploads it directly into your Supabase Storage
- *    bucket (`product-images/<category-slug>/<slug>.<ext>`).
- * 3. Migrates all 20 category cover images and any existing products into Supabase Storage too.
- * 4. Upserts 25–120 unique products per category into `public.products` pointing strictly
- *    to `https://<project>.supabase.co/storage/v1/object/public/product-images/...`.
+ * 2. Uploads every product & category photo directly to YOUR Cloudinary account
+ *    under `el-amal-market/categories/...` and `el-amal-market/products/<category>/...`
+ *    with automatic `f_auto,q_auto` CDN optimization (zero extra npm packages needed).
+ * 3. Upserts all 20 category cover URLs, existing products, and 25–120 unique products
+ *    per category into Supabase (`public.products`) pointing strictly to `res.cloudinary.com`.
+ *
+ * Required in `.env.local`:
+ *   NEXT_PUBLIC_SUPABASE_URL=...
+ *   SUPABASE_SERVICE_ROLE_KEY=...
+ *   CLOUDINARY_CLOUD_NAME=...
+ *   CLOUDINARY_API_KEY=...
+ *   CLOUDINARY_API_SECRET=...
  *
  * Usage:
- *   1. Add SUPABASE_SERVICE_ROLE_KEY=... to .env.local (from Supabase Dashboard > Project Settings > API)
- *   2. Run: npm run seed:catalog
+ *   npm run seed:catalog
  *
  * Optional flags:
- *   --min=25      Minimum items per category (default 25)
- *   --max=120     Maximum items per category (default 120)
- *   --concurrency=6  Parallel image uploads (default 6)
+ *   --min=25         Minimum items per category (default 25)
+ *   --max=120        Maximum items per category (default 120)
+ *   --concurrency=6  Parallel Cloudinary uploads (default 6)
  */
 
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { createClient } from "@supabase/supabase-js";
@@ -53,17 +59,27 @@ const minArg = Number(args.find((a) => a.startsWith("--min="))?.split("=")[1] ||
 const maxArg = Number(args.find((a) => a.startsWith("--max="))?.split("=")[1] || 120);
 const concurrency = Math.max(
   1,
-  Math.min(12, Number(args.find((a) => a.startsWith("--concurrency="))?.split("=")[1] || 6))
+  Math.min(10, Number(args.find((a) => a.startsWith("--concurrency="))?.split("=")[1] || 6))
 );
 
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
-const STORAGE_BUCKET = "product-images";
+const CLOUDINARY_CLOUD_NAME = process.env.CLOUDINARY_CLOUD_NAME;
+const CLOUDINARY_API_KEY = process.env.CLOUDINARY_API_KEY;
+const CLOUDINARY_API_SECRET = process.env.CLOUDINARY_API_SECRET;
 
-if (!SUPABASE_URL || !SERVICE_ROLE_KEY) {
+const missing = [];
+if (!SUPABASE_URL) missing.push("NEXT_PUBLIC_SUPABASE_URL");
+if (!SERVICE_ROLE_KEY) missing.push("SUPABASE_SERVICE_ROLE_KEY");
+if (!CLOUDINARY_CLOUD_NAME) missing.push("CLOUDINARY_CLOUD_NAME");
+if (!CLOUDINARY_API_KEY) missing.push("CLOUDINARY_API_KEY");
+if (!CLOUDINARY_API_SECRET) missing.push("CLOUDINARY_API_SECRET");
+
+if (missing.length > 0) {
   console.error(
-    "\n[Error] Missing NEXT_PUBLIC_SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY in .env.local.\n" +
-      "Add SUPABASE_SERVICE_ROLE_KEY from Supabase Dashboard > Project Settings > API.\n"
+    `\n[Error] Missing required env vars in .env.local:\n  - ${missing.join("\n  - ")}\n` +
+      "\nAdd your Cloudinary credentials (Dashboard > Programmable Media > API Keys) and\n" +
+      "Supabase service_role key to .env.local, then re-run `npm run seed:catalog`.\n"
   );
   process.exit(1);
 }
@@ -72,7 +88,7 @@ const supabase = createClient(SUPABASE_URL, SERVICE_ROLE_KEY, {
   auth: { persistSession: false, autoRefreshToken: false },
 });
 
-const USER_AGENT = "ElAmalMarketSeeder/2.0 (alamalmarket@gmail.com)";
+const USER_AGENT = "ElAmalMarketSeeder/3.0 (alamalmarket@gmail.com)";
 
 const CATEGORY_CONFIGS = [
   {
@@ -333,59 +349,64 @@ async function fetchJsonWithRetry(url, retries = 2) {
 }
 
 /**
- * Downloads an external image and uploads it directly into Supabase Storage (`product-images`).
- * Returns the permanent public Supabase Storage URL, or null on failure.
+ * Signed upload to Cloudinary REST API (no SDK required).
+ * Returns an optimized `https://res.cloudinary.com/.../upload/f_auto,q_auto/...` URL.
  */
-async function uploadImageToSupabase(sourceUrl, storagePath) {
+async function uploadImageToCloudinary(sourceUrl, folder, publicId) {
   if (!sourceUrl) return null;
-  // Already stored in our Supabase Storage bucket
-  if (sourceUrl.startsWith(`${SUPABASE_URL}/storage/v1/object/public/${STORAGE_BUCKET}/`)) {
+  if (sourceUrl.startsWith(`https://res.cloudinary.com/${CLOUDINARY_CLOUD_NAME}/`)) {
     return sourceUrl;
   }
 
+  const endpoint = `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`;
+
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
-      const res = await fetch(sourceUrl, {
-        headers: { "User-Agent": USER_AGENT },
-        signal: AbortSignal.timeout(15000),
+      const timestamp = String(Math.floor(Date.now() / 1000));
+      const paramsToSign = {
+        folder,
+        overwrite: "true",
+        public_id: publicId,
+        timestamp,
+      };
+      const signString =
+        Object.keys(paramsToSign)
+          .sort()
+          .map((k) => `${k}=${paramsToSign[k]}`)
+          .join("&") + CLOUDINARY_API_SECRET;
+
+      const signature = crypto.createHash("sha1").update(signString).digest("hex");
+
+      const body = new URLSearchParams({
+        file: sourceUrl,
+        api_key: CLOUDINARY_API_KEY,
+        timestamp,
+        folder,
+        public_id: publicId,
+        overwrite: "true",
+        signature,
       });
-      if (!res.ok) continue;
 
-      const rawType = (res.headers.get("content-type") || "image/jpeg").split(";")[0].trim().toLowerCase();
-      const allowed = new Set(["image/jpeg", "image/png", "image/webp", "image/avif"]);
-      const contentType = allowed.has(rawType) ? rawType : "image/jpeg";
-      const ext =
-        contentType === "image/png"
-          ? "png"
-          : contentType === "image/webp"
-            ? "webp"
-            : contentType === "image/avif"
-              ? "avif"
-              : "jpg";
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body,
+        signal: AbortSignal.timeout(20000),
+      });
 
-      const arrayBuf = await res.arrayBuffer();
-      if (arrayBuf.byteLength < 1024 || arrayBuf.byteLength > 5 * 1024 * 1024) {
-        return null;
-      }
-
-      const fullPath = `${storagePath}.${ext}`;
-      const { error: uploadErr } = await supabase.storage
-        .from(STORAGE_BUCKET)
-        .upload(fullPath, Buffer.from(arrayBuf), {
-          contentType,
-          cacheControl: "31536000",
-          upsert: true,
-        });
-
-      if (uploadErr) {
+      if (!res.ok) {
         if (attempt === 1) return null;
+        await new Promise((r) => setTimeout(r, 500));
         continue;
       }
 
-      const { data: pub } = supabase.storage.from(STORAGE_BUCKET).getPublicUrl(fullPath);
-      return pub.publicUrl;
+      const json = await res.json();
+      if (!json?.secure_url) return null;
+      // Inject f_auto,q_auto for automatic WebP/AVIF & quality optimization
+      return json.secure_url.replace("/upload/", "/upload/f_auto,q_auto/");
     } catch {
       if (attempt === 1) return null;
+      await new Promise((r) => setTimeout(r, 500));
     }
   }
   return null;
@@ -525,18 +546,22 @@ async function collectCategoryProducts(config, globalSeenSlugs, globalSeenImages
 }
 
 async function migrateExistingCategoryImages(catRows) {
-  console.log("1/3 Migrating category cover images into Supabase Storage (`product-images/categories/...`)...");
+  console.log("1/3 Uploading category cover images to Cloudinary (`el-amal-market/categories/...`)...");
   await runPool(catRows, concurrency, async (cat) => {
     if (!cat.image_url) return;
-    const uploadedUrl = await uploadImageToSupabase(cat.image_url, `categories/${cat.slug}`);
-    if (uploadedUrl && uploadedUrl !== cat.image_url) {
-      await supabase.from("categories").update({ image_url: uploadedUrl }).eq("id", cat.id);
+    const cloudUrl = await uploadImageToCloudinary(
+      cat.image_url,
+      "el-amal-market/categories",
+      cat.slug
+    );
+    if (cloudUrl && cloudUrl !== cat.image_url) {
+      await supabase.from("categories").update({ image_url: cloudUrl }).eq("id", cat.id);
     }
   });
 }
 
 async function migrateExistingProductImages() {
-  console.log("2/3 Migrating existing product images into Supabase Storage (`product-images/existing/...`)...");
+  console.log("2/3 Uploading existing product images to Cloudinary (`el-amal-market/products/existing/...`)...");
   const { data: existingProducts } = await supabase
     .from("products")
     .select("id, slug, image_url");
@@ -544,16 +569,20 @@ async function migrateExistingProductImages() {
 
   await runPool(existingProducts, concurrency, async (prod) => {
     if (!prod.image_url) return;
-    const uploadedUrl = await uploadImageToSupabase(prod.image_url, `existing/${prod.slug}`);
-    if (uploadedUrl && uploadedUrl !== prod.image_url) {
-      await supabase.from("products").update({ image_url: uploadedUrl }).eq("id", prod.id);
+    const cloudUrl = await uploadImageToCloudinary(
+      prod.image_url,
+      "el-amal-market/products/existing",
+      prod.slug
+    );
+    if (cloudUrl && cloudUrl !== prod.image_url) {
+      await supabase.from("products").update({ image_url: cloudUrl }).eq("id", prod.id);
     }
   });
 }
 
 async function main() {
-  console.log(`\nEl Amal Market — Supabase Storage Real-Photo Seeder (${CATEGORY_CONFIGS.length} categories)`);
-  console.log(`Target per category: ${minArg}–${maxArg} | Bucket: ${STORAGE_BUCKET} | Concurrency: ${concurrency}\n`);
+  console.log(`\nEl Amal Market — Cloudinary Real-Photo Seeder (${CATEGORY_CONFIGS.length} categories)`);
+  console.log(`Cloud: ${CLOUDINARY_CLOUD_NAME} | Target/category: ${minArg}–${maxArg} | Concurrency: ${concurrency}\n`);
 
   const { data: catRows, error: catErr } = await supabase
     .from("categories")
@@ -569,7 +598,7 @@ async function main() {
   await migrateExistingCategoryImages(catRows);
   await migrateExistingProductImages();
 
-  console.log("\n3/3 Fetching real product packaging photos & uploading directly to Supabase Storage...\n");
+  console.log("\n3/3 Fetching real packaging photos & uploading to Cloudinary...\n");
 
   const globalSeenSlugs = new Set();
   const globalSeenImages = new Set();
@@ -581,20 +610,21 @@ async function main() {
 
     process.stdout.write(`[${config.slug}] searching... `);
     const candidates = await collectCategoryProducts(config, globalSeenSlugs, globalSeenImages);
-    process.stdout.write(`uploading ${candidates.length} photos to Supabase Storage... `);
+    process.stdout.write(`uploading ${candidates.length} photos to Cloudinary... `);
 
     const uploadedRows = (
       await runPool(candidates, concurrency, async (item) => {
-        const storageUrl = await uploadImageToSupabase(
+        const cloudUrl = await uploadImageToCloudinary(
           item.source_image_url,
-          `products/${config.slug}/${item.slug}`
+          `el-amal-market/products/${config.slug}`,
+          item.slug
         );
-        if (!storageUrl) return null;
+        if (!cloudUrl) return null;
         const { category_slug: _c, source_image_url: _s, ...rest } = item;
         return {
           ...rest,
           category_id: categoryId,
-          image_url: storageUrl,
+          image_url: cloudUrl,
         };
       })
     ).filter(Boolean);
@@ -607,14 +637,14 @@ async function main() {
         console.log(`DB error: ${error.message}`);
       } else {
         totalUpserted += uploadedRows.length;
-        console.log(`saved ${uploadedRows.length} products (all images in Supabase Storage)`);
+        console.log(`saved ${uploadedRows.length} products (hosted on Cloudinary)`);
       }
     } else {
       console.log("0 uploaded");
     }
   }
 
-  console.log(`\nDone! ${totalUpserted} products + all category images are now stored directly in Supabase Storage (${STORAGE_BUCKET}).`);
+  console.log(`\nDone! ${totalUpserted} products + all category images are now hosted on Cloudinary (${CLOUDINARY_CLOUD_NAME}) and saved in Supabase.`);
 }
 
 main().catch((err) => {

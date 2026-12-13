@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
+import React, { startTransition, useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "motion/react";
 import { ChevronLeft, ChevronRight, LayoutGrid, List, Search, SearchX } from "lucide-react";
@@ -16,7 +16,6 @@ import {
   MotionStaggerItem,
   SPRING_SNAPPY,
   TransitionLink,
-  startSafeViewTransition,
 } from "@/components/motion/MotionPrimitives";
 
 interface CategoryBrowserProps {
@@ -106,9 +105,9 @@ export function CategoryBrowser({
     (nextSort: CatalogSortMode) => {
       setSort(nextSort);
       const nextUrl = buildCategoryUrl(slug, { page: 1, q: search.trim(), sort: nextSort });
-      startSafeViewTransition(() => {
+      startTransition(() => {
         router.push(nextUrl);
-      }, { waitForRouteCommit: true });
+      });
     },
     [router, search, slug]
   );

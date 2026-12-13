@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useLayoutEffect } from "react";
+import React, { startTransition, useCallback, useLayoutEffect } from "react";
 import Link, { type LinkProps } from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { motion, type HTMLMotionProps, type Variants } from "motion/react";
@@ -153,21 +153,25 @@ export function TransitionLink({
 
       e.preventDefault();
       if (!isRouteChange) {
-        if (replace) {
-          router.replace(hrefString);
-        } else {
-          router.push(hrefString);
-        }
-        return;
-      }
-
-      startSafeViewTransition(
-        () => {
+        startTransition(() => {
           if (replace) {
             router.replace(hrefString);
           } else {
             router.push(hrefString);
           }
+        });
+        return;
+      }
+
+      startSafeViewTransition(
+        () => {
+          startTransition(() => {
+            if (replace) {
+              router.replace(hrefString);
+            } else {
+              router.push(hrefString);
+            }
+          });
         },
         { waitForRouteCommit: true }
       );
