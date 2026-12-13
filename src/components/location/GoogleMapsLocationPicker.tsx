@@ -62,24 +62,86 @@ export function GoogleMapsLocationPicker({
     });
   }
 
+  async function fallbackIpLocation(): Promise<boolean> {
+    try {
+      const res = await fetch("https://ipwho.is/", { signal: AbortSignal.timeout(6000) });
+      if (!res.ok) return false;
+      const data = (await res.json()) as {
+        success?: boolean;
+        latitude?: number;
+        longitude?: number;
+      };
+      if (
+        data?.success &&
+        typeof data.latitude === "number" &&
+        typeof data.longitude === "number"
+      ) {
+        applyCoordinates(data.latitude, data.longitude);
+        return true;
+      }
+      return false;
+    } catch {
+      return false;
+    }
+  }
+
   function handleDetectGps() {
     if (typeof navigator === "undefined" || !navigator.geolocation) {
-      setGeoError(t.locationGpsUnavailable);
+      setLocating(true);
+      void fallbackIpLocation().then((ok) => {
+        setLocating(false);
+        if (!ok) setGeoError(t.locationGpsUnavailable);
+      });
       return;
     }
+
     setLocating(true);
     setGeoError(null);
     setParseError(null);
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        setLocating(false);
-        applyCoordinates(pos.coords.latitude, pos.coords.longitude);
-      },
-      () => {
+
+    const onSuccess = (pos: GeolocationPosition) => {
+      setLocating(false);
+      applyCoordinates(pos.coords.latitude, pos.coords.longitude);
+    };
+
+    const handleFinalFailure = async (err: GeolocationPositionError) => {
+      // Only show permission error if the browser explicitly denied permission (code 1)
+      if (err.code === err.PERMISSION_DENIED) {
         setLocating(false);
         setGeoError(t.locationGpsDenied);
+        return;
+      }
+      // On desktop PCs where hardware GPS is unavailable/timed out (code 2/3),
+      // fall back cleanly to IP-based location lookup.
+      const ok = await fallbackIpLocation();
+      setLocating(false);
+      if (!ok) {
+        setGeoError(
+          locale === "ar"
+            ? "تعذر تحديد موقع جهازك تلقائياً. اختر المحافظة أو الصق رابط خرائط جوجل بالأسفل."
+            : "Your device could not lock a GPS signal. Please pick your governorate or paste a Google Maps link below."
+        );
+      }
+    };
+
+    // Tier 1: Fast network/Wi-Fi + GPS location (works reliably on Windows desktops & phones)
+    navigator.geolocation.getCurrentPosition(
+      onSuccess,
+      (firstErr) => {
+        if (firstErr.code === firstErr.PERMISSION_DENIED) {
+          void handleFinalFailure(firstErr);
+          return;
+        }
+        // Tier 2: Retry with relaxed accuracy & cached position
+        navigator.geolocation.getCurrentPosition(
+          onSuccess,
+          (secondErr) => {
+            void handleFinalFailure(secondErr);
+          },
+          { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 }
+        );
       },
-      { enableHighAccuracy: true, timeout: 10000 }
+      { enableHighAccuracy: true, timeout: 6000, maximumAge: 60000 }
     );
   }
 
