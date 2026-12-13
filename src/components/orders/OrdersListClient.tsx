@@ -57,7 +57,7 @@ export function OrdersListClient({ orders }: { orders: OrderRow[] }) {
                       {order.payment_status.replace(/_/g, " ")}
                     </span>
                   </div>
-                  <p className="text-xs text-muted">
+                  <p className="line-clamp-2 text-xs text-muted">
                     {paymentMethodLabel(order.payment_method)} • {order.delivery_governorate},{" "}
                     {order.delivery_city}
                   </p>

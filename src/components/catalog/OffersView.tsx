@@ -83,10 +83,10 @@ export function OffersView({ offers, discountedProducts }: OffersViewProps) {
                         <Percent className="h-3.5 w-3.5" />
                         <span dir="ltr">{badge}</span>
                       </span>
-                      <h2 className="font-display text-xl font-bold text-ink">
+                      <h2 className="line-clamp-1 font-display text-xl font-bold text-ink">
                         {locale === "ar" ? offer.title_ar : offer.title_en}
                       </h2>
-                      <p className="text-sm text-muted">
+                      <p className="line-clamp-2 text-sm text-muted">
                         {locale === "ar" ? offer.description_ar : offer.description_en}
                       </p>
                     </div>

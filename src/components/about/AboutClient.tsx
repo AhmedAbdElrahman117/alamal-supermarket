@@ -121,8 +121,8 @@ export function AboutClient() {
                 <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-brand-tint text-brand">
                   <Icon className="h-5 w-5" aria-hidden="true" />
                 </div>
-                <h3 className="font-display text-base font-bold text-ink">{title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-muted">{desc}</p>
+                <h3 className="line-clamp-1 font-display text-base font-bold text-ink">{title}</h3>
+                <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-muted">{desc}</p>
               </article>
             </MotionStaggerItem>
           ))}
@@ -151,10 +151,10 @@ export function AboutClient() {
                 <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-brand-tint text-brand">
                   <Phone className="h-5 w-5" aria-hidden="true" />
                 </div>
-                <h3 className="font-display text-sm font-bold text-ink">
+                <h3 className="line-clamp-1 font-display text-sm font-bold text-ink">
                   {t.aboutContactPhoneTitle}
                 </h3>
-                <p className="mt-1 text-xs text-muted">{t.aboutContactPhoneDesc}</p>
+                <p className="mt-1 line-clamp-2 text-xs text-muted">{t.aboutContactPhoneDesc}</p>
               </div>
               <p className="ltr-isolate mt-4 font-mono text-sm font-bold text-brand-strong">
                 01000512414
@@ -173,10 +173,10 @@ export function AboutClient() {
                 <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-success-tint text-success">
                   <MessageCircle className="h-5 w-5" aria-hidden="true" />
                 </div>
-                <h3 className="font-display text-sm font-bold text-ink">
+                <h3 className="line-clamp-1 font-display text-sm font-bold text-ink">
                   {t.aboutContactWhatsappTitle}
                 </h3>
-                <p className="mt-1 text-xs text-muted">{t.aboutContactWhatsappDesc}</p>
+                <p className="mt-1 line-clamp-2 text-xs text-muted">{t.aboutContactWhatsappDesc}</p>
               </div>
               <p className="ltr-isolate mt-4 font-mono text-sm font-bold text-success">
                 01000512414
@@ -193,10 +193,10 @@ export function AboutClient() {
                 <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-brand-tint text-brand">
                   <Mail className="h-5 w-5" aria-hidden="true" />
                 </div>
-                <h3 className="font-display text-sm font-bold text-ink">
+                <h3 className="line-clamp-1 font-display text-sm font-bold text-ink">
                   {t.aboutContactEmailTitle}
                 </h3>
-                <p className="mt-1 text-xs text-muted">{t.aboutContactEmailDesc}</p>
+                <p className="mt-1 line-clamp-2 text-xs text-muted">{t.aboutContactEmailDesc}</p>
               </div>
               <p className="ltr-isolate mt-4 truncate font-mono text-sm font-bold text-brand-strong">
                 alamalmarket@gmail.com
@@ -210,10 +210,10 @@ export function AboutClient() {
                 <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-brand-tint text-brand">
                   <Clock className="h-5 w-5" aria-hidden="true" />
                 </div>
-                <h3 className="font-display text-sm font-bold text-ink">
+                <h3 className="line-clamp-1 font-display text-sm font-bold text-ink">
                   {t.aboutContactHoursTitle}
                 </h3>
-                <p className="mt-1 text-xs text-muted">{t.aboutContactHoursDesc}</p>
+                <p className="mt-1 line-clamp-2 text-xs text-muted">{t.aboutContactHoursDesc}</p>
               </div>
               <p className="mt-4 text-xs font-bold text-ink">{t.aboutContactHoursValue}</p>
             </article>

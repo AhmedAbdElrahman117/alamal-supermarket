@@ -49,31 +49,91 @@ export async function fetchFeaturedProductsServer(limit = 12): Promise<ProductRo
   return data;
 }
 
-export async function fetchCategoryAndProductsServer(slug: string): Promise<{
+export type CatalogSortMode = "featured" | "price_asc" | "price_desc" | "rating" | "name";
+
+export const PRODUCTS_PAGE_SIZE = 20;
+
+export async function fetchCategoryAndProductsServer(
+  slug: string,
+  options?: {
+    page?: number;
+    pageSize?: number;
+    search?: string;
+    sort?: CatalogSortMode;
+  }
+): Promise<{
   categories: CategoryRow[];
   activeCategory: CategoryRow | null;
   products: ProductRow[];
+  totalCount: number;
+  page: number;
+  pageSize: number;
+  totalPages: number;
 }> {
   const supabase = await createSupabaseServerClient();
   const categories = await fetchActiveCategoriesServer();
   const activeCategory = slug === "all" ? null : categories.find((c) => c.slug === slug) ?? null;
 
+  const pageSize = Math.max(1, Math.min(50, options?.pageSize ?? PRODUCTS_PAGE_SIZE));
+  const requestedPage = Math.max(1, Math.floor(options?.page ?? 1));
+  const rawSearch = (options?.search ?? "").trim();
+  const sort: CatalogSortMode = options?.sort ?? "featured";
+
   let query = supabase
     .from("products")
-    .select("*")
-    .eq("is_available", true)
-    .order("sale_price_egp", { ascending: true, nullsFirst: false })
-    .order("name_en", { ascending: true });
+    .select("*", { count: "exact" })
+    .eq("is_available", true);
 
   if (activeCategory) {
     query = query.eq("category_id", activeCategory.id);
   }
 
-  const { data } = await query;
+  if (rawSearch) {
+    // Strip characters that could break PostgREST `.or()` filter syntax
+    const safeTerm = rawSearch.replace(/[(),.%*\\]/g, " ").trim();
+    if (safeTerm) {
+      const pattern = `%${safeTerm}%`;
+      query = query.or(
+        `name_en.ilike.${pattern},name_ar.ilike.${pattern},brand.ilike.${pattern},description_en.ilike.${pattern},description_ar.ilike.${pattern}`
+      );
+    }
+  }
+
+  switch (sort) {
+    case "price_asc":
+      query = query.order("price_egp", { ascending: true }).order("name_en", { ascending: true });
+      break;
+    case "price_desc":
+      query = query.order("price_egp", { ascending: false }).order("name_en", { ascending: true });
+      break;
+    case "rating":
+      query = query.order("rating_avg", { ascending: false }).order("reviews_count", { ascending: false });
+      break;
+    case "name":
+      query = query.order("name_en", { ascending: true });
+      break;
+    default:
+      query = query
+        .order("sale_price_egp", { ascending: true, nullsFirst: false })
+        .order("name_en", { ascending: true });
+      break;
+  }
+
+  const from = (requestedPage - 1) * pageSize;
+  const to = from + pageSize - 1;
+
+  const { data, count } = await query.range(from, to);
+  const totalCount = count ?? (data?.length ?? 0);
+  const totalPages = Math.max(1, Math.ceil(totalCount / pageSize));
+
   return {
     categories,
     activeCategory,
     products: data ?? [],
+    totalCount,
+    page: Math.min(requestedPage, totalPages),
+    pageSize,
+    totalPages,
   };
 }
 

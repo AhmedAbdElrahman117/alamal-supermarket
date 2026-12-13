@@ -130,7 +130,7 @@ export default function CartPage() {
                         <span className="ltr-isolate font-mono text-subtle">{item.unitLabel}</span>
                       </div>
                       <TransitionLink href={`/product/${item.slug}`}>
-                        <h2 className="font-display text-base font-bold text-ink transition hover:text-brand">
+                        <h2 className="line-clamp-1 font-display text-base font-bold text-ink transition hover:text-brand">
                           {name}
                         </h2>
                       </TransitionLink>

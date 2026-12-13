@@ -83,6 +83,10 @@ export const DICTIONARIES = {
     noProductsSubtitle: "Try clearing filters or searching another Egyptian brand or product name.",
     resetFilters: "Clear Filters",
     itemsCountLabel: "{count} products",
+    paginationPrev: "Previous",
+    paginationNext: "Next",
+    paginationShowing: "Showing {from}–{to} of {total} products",
+    paginationPageOf: "Page {page} of {total}",
 
     // Product Detail & Reviews
     backToAisle: "Back to {name}",
@@ -361,6 +365,10 @@ export const DICTIONARIES = {
     noProductsSubtitle: "جرّب مسح الفلاتر أو البحث باسم منتج أو ماركة مصرية أخرى.",
     resetFilters: "مسح الفلاتر",
     itemsCountLabel: "{count} منتج",
+    paginationPrev: "السابق",
+    paginationNext: "التالي",
+    paginationShowing: "عرض {from}–{to} من {total} منتج",
+    paginationPageOf: "صفحة {page} من {total}",
 
     // Product Detail & Reviews
     backToAisle: "العودة إلى {name}",

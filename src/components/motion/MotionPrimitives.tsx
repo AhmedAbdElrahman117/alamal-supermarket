@@ -142,9 +142,25 @@ export function TransitionLink({
         return;
       }
 
-      if (hrefString === pathname) return;
+      const currentFull =
+        typeof window !== "undefined"
+          ? `${window.location.pathname}${window.location.search}`
+          : pathname;
+      if (hrefString === currentFull) return;
+
+      const targetPathname = hrefString.split("?")[0];
+      const isRouteChange = targetPathname !== pathname;
 
       e.preventDefault();
+      if (!isRouteChange) {
+        if (replace) {
+          router.replace(hrefString);
+        } else {
+          router.push(hrefString);
+        }
+        return;
+      }
+
       startSafeViewTransition(
         () => {
           if (replace) {

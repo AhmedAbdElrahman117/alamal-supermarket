@@ -105,8 +105,8 @@ export function ProductCard({ product, layout = "grid" }: ProductCardProps) {
           </div>
 
           <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <TransitionLink href={`/product/${product.slug}`} className="group">
-              <h3 className="font-display text-base font-bold text-ink transition group-hover:text-brand">
+            <TransitionLink href={`/product/${product.slug}`} className="group min-w-0">
+              <h3 className="line-clamp-1 font-display text-base font-bold text-ink transition group-hover:text-brand">
                 {name}
               </h3>
             </TransitionLink>
@@ -248,7 +248,7 @@ export function ProductCard({ product, layout = "grid" }: ProductCardProps) {
         </div>
 
         <TransitionLink href={`/product/${product.slug}`} className="group">
-          <h3 className="line-clamp-2 font-display text-sm font-bold leading-snug text-ink transition group-hover:text-brand sm:text-base">
+          <h3 className="line-clamp-1 font-display text-sm font-bold leading-snug text-ink transition group-hover:text-brand sm:text-base">
             {name}
           </h3>
         </TransitionLink>

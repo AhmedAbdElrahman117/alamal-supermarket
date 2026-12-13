@@ -1,28 +1,62 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { motion } from "motion/react";
-import { LayoutGrid, List, Search, SearchX } from "lucide-react";
+import { ChevronLeft, ChevronRight, LayoutGrid, List, Search, SearchX } from "lucide-react";
 import type { CategoryRow, ProductRow } from "@/lib/catalog/types";
+import type { CatalogSortMode } from "@/lib/catalog/queries.server";
 import { ProductCard } from "./ProductCard";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { getLayoutPref, setCache, setLayoutPref } from "@/lib/cache/local-cache";
-import { interpolate } from "@/lib/i18n/formatters";
+import { formatInteger, interpolate } from "@/lib/i18n/formatters";
 import { useLocale } from "@/providers/AppProviders";
 import {
   MotionStaggerGrid,
   MotionStaggerItem,
   SPRING_SNAPPY,
   TransitionLink,
+  startSafeViewTransition,
 } from "@/components/motion/MotionPrimitives";
-
-type SortMode = "featured" | "price_asc" | "price_desc" | "rating" | "name";
 
 interface CategoryBrowserProps {
   slug: string;
   categories: CategoryRow[];
   activeCategory: CategoryRow | null;
   initialProducts: ProductRow[];
+  totalCount: number;
+  currentPage: number;
+  totalPages: number;
+  pageSize: number;
+  initialSearch: string;
+  initialSort: CatalogSortMode;
+}
+
+function buildCategoryUrl(
+  slug: string,
+  params: { page?: number; q?: string; sort?: CatalogSortMode }
+): string {
+  const qs = new URLSearchParams();
+  if (params.q && params.q.trim()) qs.set("q", params.q.trim());
+  if (params.sort && params.sort !== "featured") qs.set("sort", params.sort);
+  if (params.page && params.page > 1) qs.set("page", String(params.page));
+  const queryString = qs.toString();
+  return queryString ? `/category/${slug}?${queryString}` : `/category/${slug}`;
+}
+
+function getVisiblePageNumbers(current: number, total: number): Array<number | "ellipsis"> {
+  if (total <= 7) {
+    return Array.from({ length: total }, (_, i) => i + 1);
+  }
+  const pages: Array<number | "ellipsis"> = [1];
+  const start = Math.max(2, current - 1);
+  const end = Math.min(total - 1, current + 1);
+
+  if (start > 2) pages.push("ellipsis");
+  for (let p = start; p <= end; p++) pages.push(p);
+  if (end < total - 1) pages.push("ellipsis");
+  pages.push(total);
+  return pages;
 }
 
 export function CategoryBrowser({
@@ -30,64 +64,59 @@ export function CategoryBrowser({
   categories,
   activeCategory,
   initialProducts,
+  totalCount,
+  currentPage,
+  totalPages,
+  pageSize,
+  initialSearch,
+  initialSort,
 }: CategoryBrowserProps) {
+  const router = useRouter();
   const { locale, t } = useLocale();
-  const [search, setSearch] = useState("");
-  const [debouncedSearch, setDebouncedSearch] = useState("");
-  const [sort, setSort] = useState<SortMode>("featured");
+  const [search, setSearch] = useState(initialSearch);
+  const [sort, setSort] = useState<CatalogSortMode>(initialSort);
   const [layout, setLayout] = useState<"grid" | "list">("grid");
+
+  useEffect(() => {
+    setSearch(initialSearch);
+  }, [initialSearch]);
+
+  useEffect(() => {
+    setSort(initialSort);
+  }, [initialSort]);
 
   useEffect(() => {
     setLayout(getLayoutPref());
     setCache("categories:all", categories);
-    setCache(`products:list:${slug}`, initialProducts);
-  }, [categories, initialProducts, slug]);
+    setCache(`products:list:${slug}:p${currentPage}`, initialProducts);
+  }, [categories, currentPage, initialProducts, slug]);
 
-  // 350ms responsive search debounce
+  // Debounced server-side search syncing to URL (resets to page 1)
   useEffect(() => {
-    const id = window.setTimeout(() => setDebouncedSearch(search.trim().toLowerCase()), 300);
+    const trimmed = search.trim();
+    if (trimmed === initialSearch) return;
+    const id = window.setTimeout(() => {
+      const nextUrl = buildCategoryUrl(slug, { page: 1, q: trimmed, sort });
+      router.replace(nextUrl, { scroll: false });
+    }, 300);
     return () => window.clearTimeout(id);
-  }, [search]);
+  }, [initialSearch, router, search, slug, sort]);
+
+  const handleSortChange = useCallback(
+    (nextSort: CatalogSortMode) => {
+      setSort(nextSort);
+      const nextUrl = buildCategoryUrl(slug, { page: 1, q: search.trim(), sort: nextSort });
+      startSafeViewTransition(() => {
+        router.push(nextUrl);
+      }, { waitForRouteCommit: true });
+    },
+    [router, search, slug]
+  );
 
   function handleLayoutChange(next: "grid" | "list") {
     setLayout(next);
     setLayoutPref(next);
   }
-
-  const filteredProducts = useMemo(() => {
-    let list = initialProducts;
-    if (debouncedSearch) {
-      list = list.filter((p) => {
-        const hay = `${p.name_en} ${p.name_ar} ${p.brand} ${p.description_en || ""} ${p.description_ar || ""}`.toLowerCase();
-        return hay.includes(debouncedSearch);
-      });
-    }
-    const copy = [...list];
-    const effective = (p: ProductRow) =>
-      p.sale_price_egp && p.sale_price_egp < p.price_egp ? p.sale_price_egp : p.price_egp;
-
-    switch (sort) {
-      case "price_asc":
-        copy.sort((a, b) => effective(a) - effective(b));
-        break;
-      case "price_desc":
-        copy.sort((a, b) => effective(b) - effective(a));
-        break;
-      case "rating":
-        copy.sort((a, b) => Number(b.rating_avg) - Number(a.rating_avg));
-        break;
-      case "name":
-        copy.sort((a, b) =>
-          (locale === "ar" ? a.name_ar : a.name_en).localeCompare(
-            locale === "ar" ? b.name_ar : b.name_en
-          )
-        );
-        break;
-      default:
-        break;
-    }
-    return copy;
-  }, [debouncedSearch, initialProducts, locale, sort]);
 
   const heading = activeCategory
     ? locale === "ar"
@@ -95,13 +124,23 @@ export function CategoryBrowser({
       : activeCategory.name_en
     : t.allCategories;
 
+  const rangeStart = totalCount === 0 ? 0 : (currentPage - 1) * pageSize + 1;
+  const rangeEnd = Math.min(totalCount, currentPage * pageSize);
+  const pageNumbers = getVisiblePageNumbers(currentPage, totalPages);
+
   return (
     <div className="space-y-6">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="font-display text-3xl font-bold text-ink">{heading}</h1>
           <p className="mt-1 text-sm text-muted">
-            {interpolate(t.itemsCountLabel, { count: filteredProducts.length })}
+            {totalCount > pageSize
+              ? interpolate(t.paginationShowing, {
+                  from: formatInteger(rangeStart),
+                  to: formatInteger(rangeEnd),
+                  total: formatInteger(totalCount),
+                })
+              : interpolate(t.itemsCountLabel, { count: totalCount })}
           </p>
         </div>
 
@@ -149,7 +188,7 @@ export function CategoryBrowser({
       </header>
 
       {/* Category Pills */}
-      <nav aria-label="Supermarket aisles" className="flex flex-wrap items-center gap-2">
+      <nav aria-label="Product categories" className="flex flex-wrap items-center gap-2">
         <motion.div whileHover={{ scale: 1.03, y: -1 }} whileTap={{ scale: 0.96 }} transition={SPRING_SNAPPY}>
           <TransitionLink
             href="/category/all"
@@ -215,7 +254,7 @@ export function CategoryBrowser({
               ["price_desc", t.sortPriceDesc],
               ["rating", t.sortRating],
               ["name", t.sortName],
-            ] as Array<[SortMode, string]>
+            ] as Array<[CatalogSortMode, string]>
           ).map(([mode, label]) => (
             <motion.button
               key={mode}
@@ -223,7 +262,7 @@ export function CategoryBrowser({
               whileHover={{ scale: 1.04, y: -1 }}
               whileTap={{ scale: 0.95 }}
               transition={SPRING_SNAPPY}
-              onClick={() => setSort(mode)}
+              onClick={() => handleSortChange(mode)}
               className={`relative cursor-pointer rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${
                 sort === mode
                   ? "border-brand bg-brand text-white shadow-xs"
@@ -237,7 +276,7 @@ export function CategoryBrowser({
       </div>
 
       {/* Results Grid / List */}
-      {filteredProducts.length === 0 ? (
+      {initialProducts.length === 0 ? (
         <EmptyState
           icon={<SearchX className="h-7 w-7" />}
           title={t.noProductsTitle}
@@ -246,24 +285,133 @@ export function CategoryBrowser({
           onAction={() => {
             setSearch("");
             setSort("featured");
+            router.push(`/category/${slug}`);
           }}
         />
       ) : layout === "list" ? (
-        <MotionStaggerGrid className="flex flex-col gap-3.5">
-          {filteredProducts.map((product) => (
+        <MotionStaggerGrid
+          key={`list-${slug}-${currentPage}-${sort}-${initialSearch}`}
+          className="flex flex-col gap-3.5"
+        >
+          {initialProducts.map((product) => (
             <MotionStaggerItem key={product.id}>
               <ProductCard product={product} layout="list" />
             </MotionStaggerItem>
           ))}
         </MotionStaggerGrid>
       ) : (
-        <MotionStaggerGrid className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {filteredProducts.map((product) => (
+        <MotionStaggerGrid
+          key={`grid-${slug}-${currentPage}-${sort}-${initialSearch}`}
+          className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4"
+        >
+          {initialProducts.map((product) => (
             <MotionStaggerItem key={product.id}>
               <ProductCard product={product} layout="grid" />
             </MotionStaggerItem>
           ))}
         </MotionStaggerGrid>
+      )}
+
+      {/* Server-Backed Pagination Controls (20 items per page) */}
+      {totalPages > 1 && (
+        <nav
+          aria-label="Products pagination"
+          className="flex flex-col items-center justify-between gap-4 rounded-2xl border border-outline bg-surface px-4 py-3.5 sm:flex-row"
+        >
+          <p className="text-xs font-medium text-muted">
+            {interpolate(t.paginationPageOf, {
+              page: formatInteger(currentPage),
+              total: formatInteger(totalPages),
+            })}
+          </p>
+
+          <div className="flex flex-wrap items-center justify-center gap-1.5">
+            {/* Previous Button */}
+            {currentPage > 1 ? (
+              <motion.div whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.96 }} transition={SPRING_SNAPPY}>
+                <TransitionLink
+                  href={buildCategoryUrl(slug, {
+                    page: currentPage - 1,
+                    q: initialSearch,
+                    sort,
+                  })}
+                  className="inline-flex h-9 items-center gap-1 rounded-xl border border-outline bg-surface-raised px-3 text-xs font-semibold text-ink transition hover:border-brand hover:text-brand"
+                >
+                  <ChevronLeft className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
+                  <span>{t.paginationPrev}</span>
+                </TransitionLink>
+              </motion.div>
+            ) : (
+              <span
+                aria-disabled="true"
+                className="inline-flex h-9 cursor-not-allowed items-center gap-1 rounded-xl border border-outline bg-surface-raised px-3 text-xs font-semibold text-subtle opacity-50"
+              >
+                <ChevronLeft className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
+                <span>{t.paginationPrev}</span>
+              </span>
+            )}
+
+            {/* Page Numbers */}
+            {pageNumbers.map((entry, idx) =>
+              entry === "ellipsis" ? (
+                <span key={`ellipsis-${idx}`} className="px-1.5 text-xs font-bold text-subtle">
+                  …
+                </span>
+              ) : entry === currentPage ? (
+                <span
+                  key={entry}
+                  aria-current="page"
+                  className="ltr-isolate inline-flex h-9 min-w-9 items-center justify-center rounded-xl bg-brand px-2.5 font-mono text-xs font-bold text-white shadow-xs"
+                >
+                  {formatInteger(entry)}
+                </span>
+              ) : (
+                <motion.div
+                  key={entry}
+                  whileHover={{ scale: 1.06, y: -1 }}
+                  whileTap={{ scale: 0.94 }}
+                  transition={SPRING_SNAPPY}
+                >
+                  <TransitionLink
+                    href={buildCategoryUrl(slug, {
+                      page: entry,
+                      q: initialSearch,
+                      sort,
+                    })}
+                    className="ltr-isolate inline-flex h-9 min-w-9 items-center justify-center rounded-xl border border-outline bg-surface-raised px-2.5 font-mono text-xs font-semibold text-ink transition hover:border-brand hover:text-brand"
+                  >
+                    {formatInteger(entry)}
+                  </TransitionLink>
+                </motion.div>
+              )
+            )}
+
+            {/* Next Button */}
+            {currentPage < totalPages ? (
+              <motion.div whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.96 }} transition={SPRING_SNAPPY}>
+                <TransitionLink
+                  href={buildCategoryUrl(slug, {
+                    page: currentPage + 1,
+                    q: initialSearch,
+                    sort,
+                  })}
+                  className="inline-flex h-9 items-center gap-1 rounded-xl border border-outline bg-surface-raised px-3 text-xs font-semibold text-ink transition hover:border-brand hover:text-brand"
+                >
+                  <span>{t.paginationNext}</span>
+                  <ChevronRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
+                </TransitionLink>
+              </motion.div>
+            ) : (
+              <span
+                aria-disabled="true"
+                className="inline-flex h-9 cursor-not-allowed items-center gap-1 rounded-xl border border-outline bg-surface-raised px-3 text-xs font-semibold text-subtle opacity-50"
+              >
+                <span>{t.paginationNext}</span>
+                <ChevronRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
+              </span>
+            )}
+          </div>
+        </nav>
       )}
     </div>
   );

@@ -131,7 +131,7 @@ export function HomeView({
           </TransitionLink>
         </div>
 
-        <MotionStaggerGrid className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+        <MotionStaggerGrid className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
           {categories.map((cat) => (
             <MotionStaggerItem key={cat.id} hoverLift>
               <TransitionLink
@@ -150,7 +150,7 @@ export function HomeView({
                   )}
                 </div>
                 <div className="p-2 pt-2.5">
-                  <h3 className="line-clamp-2 font-display text-sm font-bold text-ink group-hover:text-brand">
+                  <h3 className="line-clamp-1 font-display text-sm font-bold text-ink group-hover:text-brand">
                     {locale === "ar" ? cat.name_ar : cat.name_en}
                   </h3>
                   <p className="mt-1 text-xs text-subtle">
@@ -206,7 +206,7 @@ export function HomeView({
                         <Percent className="h-3.5 w-3.5" aria-hidden="true" />
                         <span dir="ltr">{badgeLabel}</span>
                       </span>
-                      <h3 className="font-display text-lg font-bold text-ink group-hover:text-brand">
+                      <h3 className="line-clamp-1 font-display text-lg font-bold text-ink group-hover:text-brand">
                         {locale === "ar" ? offer.title_ar : offer.title_en}
                       </h3>
                       <p className="line-clamp-2 text-xs leading-relaxed text-muted">
