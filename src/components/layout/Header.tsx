@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useTheme } from "next-themes";
 import { AnimatePresence, motion } from "motion/react";
@@ -12,12 +13,12 @@ import {
   Menu,
   Moon,
   Package,
-  ShoppingBasket,
   ShoppingCart,
   Sun,
   User,
   X,
 } from "lucide-react";
+import logoImage from "../../../assets/logo.jpeg";
 import { useAuth, useCart, useFavorites, useLocale } from "@/providers/AppProviders";
 import { formatInteger } from "@/lib/i18n/formatters";
 import {
@@ -90,12 +91,19 @@ export function Header() {
           className="group flex items-center gap-3 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
         >
           <motion.span
-            whileHover={{ rotate: -6, scale: 1.08 }}
+            whileHover={{ rotate: -4, scale: 1.07 }}
             whileTap={{ scale: 0.94 }}
             transition={SPRING_SNAPPY}
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-tint text-brand shadow-xs transition-shadow group-hover:shadow-[0_0_16px_color-mix(in_srgb,var(--brand)_35%,transparent)]"
+            className="relative flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-outline bg-[#fcfaf2] shadow-xs transition-shadow group-hover:border-brand group-hover:shadow-[0_0_16px_color-mix(in_srgb,var(--brand)_35%,transparent)]"
           >
-            <ShoppingBasket className="h-5 w-5" aria-hidden="true" />
+            <Image
+              src={logoImage}
+              alt={t.brandName}
+              fill
+              priority
+              sizes="44px"
+              className="scale-[1.35] object-cover object-[50%_40%]"
+            />
           </motion.span>
           <span className="flex flex-col">
             <span className="font-display text-base font-bold leading-tight text-ink transition-colors group-hover:text-brand sm:text-lg">

@@ -40,6 +40,11 @@ export const metadata: Metadata = {
   },
   description:
     "Shop Egypt's favorite supermarket brands—Juhayna, El Doha, El Arosa, Regina, Persil, and fresh produce—at everyday EGP prices with fast doorstep delivery.",
+  icons: {
+    icon: [{ url: "/api/favicon", type: "image/jpeg" }],
+    shortcut: [{ url: "/api/favicon", type: "image/jpeg" }],
+    apple: [{ url: "/api/favicon", type: "image/jpeg" }],
+  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

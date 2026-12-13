@@ -4,25 +4,19 @@ import React from "react";
 import Image from "next/image";
 import { motion } from "motion/react";
 import {
-  Apple,
   ArrowRight,
   BadgePercent,
   Clock,
-  Coffee,
-  Cookie,
   CreditCard,
   Globe,
   Leaf,
   Mail,
   MessageCircle,
-  Milk,
   Phone,
   ShieldCheck,
   ShoppingBasket,
-  Sparkles,
   Tag,
   Truck,
-  Wheat,
 } from "lucide-react";
 import { useLocale } from "@/providers/AppProviders";
 import {
@@ -43,45 +37,6 @@ export function AboutClient() {
     { icon: CreditCard, title: t.aboutBenefit4Title, desc: t.aboutBenefit4Desc },
     { icon: Leaf, title: t.aboutBenefit5Title, desc: t.aboutBenefit5Desc },
     { icon: Globe, title: t.aboutBenefit6Title, desc: t.aboutBenefit6Desc },
-  ];
-
-  const offerings = [
-    {
-      slug: "dairy-eggs",
-      icon: Milk,
-      title: t.aboutOffer1Title,
-      desc: t.aboutOffer1Desc,
-    },
-    {
-      slug: "pantry-grains",
-      icon: Wheat,
-      title: t.aboutOffer2Title,
-      desc: t.aboutOffer2Desc,
-    },
-    {
-      slug: "beverages",
-      icon: Coffee,
-      title: t.aboutOffer3Title,
-      desc: t.aboutOffer3Desc,
-    },
-    {
-      slug: "snacks-bakery",
-      icon: Cookie,
-      title: t.aboutOffer4Title,
-      desc: t.aboutOffer4Desc,
-    },
-    {
-      slug: "fresh-produce-meat",
-      icon: Apple,
-      title: t.aboutOffer5Title,
-      desc: t.aboutOffer5Desc,
-    },
-    {
-      slug: "household-care",
-      icon: Sparkles,
-      title: t.aboutOffer6Title,
-      desc: t.aboutOffer6Desc,
-    },
   ];
 
   return (
@@ -174,57 +129,7 @@ export function AboutClient() {
         </MotionStaggerGrid>
       </MotionSection>
 
-      {/* 3. What We Offer (Static Showcase) */}
-      <MotionSection aria-labelledby="about-offer-heading" className="space-y-6">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <h2
-              id="about-offer-heading"
-              className="font-display text-2xl font-bold text-ink sm:text-3xl"
-            >
-              {t.aboutOfferTitle}
-            </h2>
-            <p className="mt-1 text-sm text-muted">{t.aboutOfferSubtitle}</p>
-          </div>
-          <TransitionLink
-            href="/category/all"
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-strong hover:underline"
-          >
-            <span>{t.viewAll}</span>
-            <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
-          </TransitionLink>
-        </div>
-
-        <MotionStaggerGrid className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {offerings.map(({ slug, icon: Icon, title, desc }) => (
-            <MotionStaggerItem key={slug} hoverLift>
-              <TransitionLink
-                href={`/category/${slug}`}
-                className="glow-card group flex h-full flex-col justify-between rounded-2xl p-6"
-              >
-                <div>
-                  <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-brand-tint text-brand transition-transform group-hover:scale-105">
-                    <Icon className="h-5 w-5" aria-hidden="true" />
-                  </div>
-                  <h3 className="font-display text-base font-bold text-ink transition-colors group-hover:text-brand">
-                    {title}
-                  </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-muted">{desc}</p>
-                </div>
-                <span className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-brand-strong">
-                  <span>{t.navCategories}</span>
-                  <ArrowRight
-                    className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1"
-                    aria-hidden="true"
-                  />
-                </span>
-              </TransitionLink>
-            </MotionStaggerItem>
-          ))}
-        </MotionStaggerGrid>
-      </MotionSection>
-
-      {/* 4. Contact Info (Zero Maps / Text & Direct Channels Only) */}
+      {/* 3. Contact Info (Zero Maps / Text & Direct Channels Only) */}
       <MotionSection aria-labelledby="about-contact-heading" className="space-y-6">
         <div>
           <h2

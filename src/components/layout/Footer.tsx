@@ -1,9 +1,10 @@
 "use client";
 
 import React from "react";
+import Image from "next/image";
 import { motion } from "motion/react";
-import { ShoppingBasket } from "lucide-react";
 import { useLocale } from "@/providers/AppProviders";
+import logoImage from "../../../assets/logo.jpeg";
 import {
   MOTION_EASE,
   SPRING_SNAPPY,
@@ -34,12 +35,18 @@ export function Footer() {
       <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-10 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-8">
         <TransitionLink href="/" className="group flex items-start gap-3">
           <motion.span
-            whileHover={{ rotate: -6, scale: 1.08 }}
+            whileHover={{ rotate: -4, scale: 1.07 }}
             whileTap={{ scale: 0.94 }}
             transition={SPRING_SNAPPY}
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-tint text-brand transition-shadow group-hover:shadow-[0_0_16px_color-mix(in_srgb,var(--brand)_35%,transparent)]"
+            className="relative flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-outline bg-[#fcfaf2] shadow-xs transition-shadow group-hover:border-brand group-hover:shadow-[0_0_16px_color-mix(in_srgb,var(--brand)_35%,transparent)]"
           >
-            <ShoppingBasket className="h-5 w-5" aria-hidden="true" />
+            <Image
+              src={logoImage}
+              alt={t.brandName}
+              fill
+              sizes="44px"
+              className="scale-[1.35] object-cover object-[50%_40%]"
+            />
           </motion.span>
           <div>
             <p className="font-display text-base font-bold text-ink transition-colors group-hover:text-brand">
