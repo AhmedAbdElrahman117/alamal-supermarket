@@ -7,6 +7,7 @@ import { Eye, Heart, Minus, Plus, ShoppingCart, Star, Trash2 } from "lucide-reac
 import type { ProductRow } from "@/lib/catalog/types";
 import { formatEgp, formatInteger, getDiscountPercent, interpolate } from "@/lib/i18n/formatters";
 import { useCart, useFavorites, useLocale, useToast } from "@/providers/AppProviders";
+import { useLiveDiscounts } from "@/providers/LiveDiscountsProvider";
 import { SPRING_SNAPPY, TransitionLink } from "@/components/motion/MotionPrimitives";
 
 interface ProductCardProps {
@@ -14,11 +15,13 @@ interface ProductCardProps {
   layout?: "grid" | "list";
 }
 
-export function ProductCard({ product, layout = "grid" }: ProductCardProps) {
+export function ProductCard({ product: initialProduct, layout = "grid" }: ProductCardProps) {
   const { locale, t } = useLocale();
   const { addItem, setQuantity, removeItem, getQuantity } = useCart();
   const { isFavorite, toggleFavorite } = useFavorites();
   const { pushToast } = useToast();
+  const { applyLiveProduct } = useLiveDiscounts();
+  const product = applyLiveProduct(initialProduct);
 
   const qty = getQuantity(product.id);
   const favorited = isFavorite(product.id);

@@ -7,6 +7,7 @@ import type { ProductRow } from "@/lib/catalog/types";
 import { ProductCard } from "./ProductCard";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { useAuth, useFavorites, useLocale } from "@/providers/AppProviders";
+import { useLiveDiscounts } from "@/providers/LiveDiscountsProvider";
 import {
   MotionStaggerGrid,
   MotionStaggerItem,
@@ -23,6 +24,7 @@ export function FavoritesView({ initialProducts, initialAuthenticated }: Favorit
   const { t } = useLocale();
   const { isAuthenticated, isLoading, openAuthPrompt } = useAuth();
   const { favoriteIds } = useFavorites();
+  const { applyLiveProduct } = useLiveDiscounts();
   const promptedRef = useRef(false);
 
   const signedIn = isLoading ? initialAuthenticated : isAuthenticated;
@@ -88,7 +90,10 @@ export function FavoritesView({ initialProducts, initialAuthenticated }: Favorit
     );
   }
 
-  const visibleProducts = initialProducts.filter((p) => favoriteIds.has(p.id));
+  const visibleProducts = initialProducts
+    .filter((p) => favoriteIds.has(p.id))
+    .map((p) => applyLiveProduct(p))
+    .filter((p) => p.is_available && p.is_visible);
 
   return (
     <div className="space-y-6">

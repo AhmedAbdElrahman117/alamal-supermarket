@@ -28,6 +28,7 @@ import {
   interpolate,
 } from "@/lib/i18n/formatters";
 import { useAuth, useCart, useFavorites, useLocale, useToast } from "@/providers/AppProviders";
+import { useLiveDiscounts } from "@/providers/LiveDiscountsProvider";
 import {
   MotionSection,
   MotionStaggerGrid,
@@ -44,7 +45,7 @@ interface ProductDetailClientProps {
 }
 
 export function ProductDetailClient({
-  product,
+  product: initialProduct,
   initialReviews,
   relatedProducts,
 }: ProductDetailClientProps) {
@@ -54,6 +55,8 @@ export function ProductDetailClient({
   const { addItem, setQuantity, removeItem, getQuantity } = useCart();
   const { isFavorite, toggleFavorite } = useFavorites();
   const { pushToast } = useToast();
+  const { applyLiveProduct } = useLiveDiscounts();
+  const product = applyLiveProduct(initialProduct);
   const supabase = useMemo(() => createSupabaseBrowserClient(), []);
 
   const [reviews, setReviews] = useState<ProductReviewRow[]>(initialReviews);

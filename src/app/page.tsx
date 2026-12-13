@@ -1,6 +1,7 @@
 import React from "react";
 import { HomeView } from "@/components/catalog/HomeView";
 import {
+  fetchActiveBannersServer,
   fetchActiveCategoriesServer,
   fetchActiveOffersServer,
   fetchFeaturedProductsServer,
@@ -9,7 +10,8 @@ import {
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
-  const [categories, offers, featuredProducts] = await Promise.all([
+  const [banners, categories, offers, featuredProducts] = await Promise.all([
+    fetchActiveBannersServer(),
     fetchActiveCategoriesServer(),
     fetchActiveOffersServer(),
     fetchFeaturedProductsServer(12),
@@ -19,6 +21,7 @@ export default async function HomePage() {
 
   return (
     <HomeView
+      banners={banners}
       categories={categories}
       offers={offers}
       featuredProducts={featuredProducts}

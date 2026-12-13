@@ -15,6 +15,7 @@ import { useRouter } from "next/navigation";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import { Clock, Heart, LogIn, RefreshCw, ShoppingBag, Star, Truck } from "lucide-react";
 import { MOTION_EASE, SPRING_SNAPPY, ViewTransitionRouteSync, startSafeViewTransition } from "@/components/motion/MotionPrimitives";
+import { LiveDiscountsProvider } from "@/providers/LiveDiscountsProvider";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import {
   CART_STORAGE_KEY,
@@ -373,6 +374,21 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
     setItems([]);
   }, []);
 
+  const syncCartProductPrice = useCallback(
+    (productId: string, priceEgp: number, salePriceEgp: number | null) => {
+      setItems((prev) =>
+        prev.some((i) => i.productId === productId)
+          ? prev.map((i) =>
+              i.productId === productId
+                ? { ...i, priceEgp, salePriceEgp }
+                : i
+            )
+          : prev
+      );
+    },
+    []
+  );
+
   const getQuantity = useCallback(
     (productId: string) => items.find((i) => i.productId === productId)?.quantity ?? 0,
     [items]
@@ -592,8 +608,10 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
           <AuthContext.Provider value={authValue}>
             <CartContext.Provider value={cartValue}>
               <FavoritesContext.Provider value={favoritesValue}>
-                <ViewTransitionRouteSync />
-                {children}
+                <LiveDiscountsProvider onProductPriceChange={syncCartProductPrice}>
+                  <ViewTransitionRouteSync />
+                  {children}
+                </LiveDiscountsProvider>
 
                 {/* Accessible Auth-Required Modal with Account Benefits (Portaled to body) */}
                 {typeof document !== "undefined" &&

@@ -3,6 +3,7 @@ import { createClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/supabase/database.types";
 import { getSupabaseEnv } from "@/lib/supabase/env";
 import type {
+  BannerRow,
   CategoryRow,
   OfferWithLinks,
   ProductReviewRow,
@@ -17,6 +18,26 @@ function createPublicCatalogClient() {
   });
 }
 
+export const CATALOG_REVALIDATE_SECONDS = 1800; // 30 minutes
+
+export const fetchActiveBannersServer = unstable_cache(
+  async (): Promise<BannerRow[]> => {
+    const supabase = createPublicCatalogClient();
+    const nowIso = new Date().toISOString();
+    const { data, error } = await supabase
+      .from("banners")
+      .select("*")
+      .eq("is_active", true)
+      .or(`starts_at.is.null,starts_at.lte.${nowIso}`)
+      .or(`ends_at.is.null,ends_at.gt.${nowIso}`)
+      .order("display_order", { ascending: true });
+    if (error || !data) return [];
+    return data;
+  },
+  ["active-banners-v1"],
+  { revalidate: CATALOG_REVALIDATE_SECONDS, tags: ["catalog", "banners"] }
+);
+
 export const fetchActiveCategoriesServer = unstable_cache(
   async (): Promise<CategoryRow[]> => {
     const supabase = createPublicCatalogClient();
@@ -28,8 +49,8 @@ export const fetchActiveCategoriesServer = unstable_cache(
     if (error || !data) return [];
     return data;
   },
-  ["active-categories-v1"],
-  { revalidate: 60 }
+  ["active-categories-v2"],
+  { revalidate: CATALOG_REVALIDATE_SECONDS, tags: ["catalog", "categories"] }
 );
 
 export const fetchActiveOffersServer = unstable_cache(
@@ -49,23 +70,28 @@ export const fetchActiveOffersServer = unstable_cache(
     if (error || !data) return [];
     return data as unknown as OfferWithLinks[];
   },
-  ["active-offers-v1"],
-  { revalidate: 60 }
+  ["active-offers-v2"],
+  { revalidate: CATALOG_REVALIDATE_SECONDS, tags: ["catalog", "offers"] }
 );
 
-export async function fetchFeaturedProductsServer(limit = 12): Promise<ProductRow[]> {
-  const supabase = createPublicCatalogClient();
-  const { data, error } = await supabase
-    .from("products")
-    .select("*")
-    .eq("is_available", true)
-    .order("sale_price_egp", { ascending: true, nullsFirst: false })
-    .order("rating_avg", { ascending: false })
-    .order("name_en", { ascending: true })
-    .limit(limit);
-  if (error || !data) return [];
-  return data;
-}
+export const fetchFeaturedProductsServer = unstable_cache(
+  async (limit = 12): Promise<ProductRow[]> => {
+    const supabase = createPublicCatalogClient();
+    const { data, error } = await supabase
+      .from("products")
+      .select("*")
+      .eq("is_available", true)
+      .eq("is_visible", true)
+      .order("sale_price_egp", { ascending: true, nullsFirst: false })
+      .order("rating_avg", { ascending: false })
+      .order("name_en", { ascending: true })
+      .limit(limit);
+    if (error || !data) return [];
+    return data;
+  },
+  ["featured-products-v3"],
+  { revalidate: CATALOG_REVALIDATE_SECONDS, tags: ["catalog", "products"] }
+);
 
 export type CatalogSortMode = "featured" | "price_asc" | "price_desc" | "rating" | "name";
 
@@ -100,7 +126,8 @@ export async function fetchCategoryAndProductsServer(
   let query = supabase
     .from("products")
     .select("*", { count: "exact" })
-    .eq("is_available", true);
+    .eq("is_available", true)
+    .eq("is_visible", true);
 
   if (activeCategory) {
     query = query.eq("category_id", activeCategory.id);
@@ -166,6 +193,7 @@ export async function fetchProductDetailServer(slug: string): Promise<{
     .select("*, category:categories(id,slug,name_en,name_ar)")
     .eq("slug", slug)
     .eq("is_available", true)
+    .eq("is_visible", true)
     .maybeSingle();
 
   if (error || !productData) {
@@ -185,6 +213,7 @@ export async function fetchProductDetailServer(slug: string): Promise<{
       .select("*")
       .eq("category_id", product.category_id)
       .eq("is_available", true)
+      .eq("is_visible", true)
       .neq("id", product.id)
       .limit(4),
   ]);
@@ -196,14 +225,19 @@ export async function fetchProductDetailServer(slug: string): Promise<{
   };
 }
 
-export async function fetchDiscountedProductsServer(): Promise<ProductRow[]> {
-  const supabase = createPublicCatalogClient();
-  const { data, error } = await supabase
-    .from("products")
-    .select("*")
-    .eq("is_available", true)
-    .not("sale_price_egp", "is", null)
-    .order("name_en", { ascending: true });
-  if (error || !data) return [];
-  return data;
-}
+export const fetchDiscountedProductsServer = unstable_cache(
+  async (): Promise<ProductRow[]> => {
+    const supabase = createPublicCatalogClient();
+    const { data, error } = await supabase
+      .from("products")
+      .select("*")
+      .eq("is_available", true)
+      .eq("is_visible", true)
+      .not("sale_price_egp", "is", null)
+      .order("name_en", { ascending: true });
+    if (error || !data) return [];
+    return data;
+  },
+  ["discounted-products-v3"],
+  { revalidate: CATALOG_REVALIDATE_SECONDS, tags: ["catalog", "products", "offers"] }
+);

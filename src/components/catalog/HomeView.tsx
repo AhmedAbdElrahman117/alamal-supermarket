@@ -4,11 +4,13 @@ import React, { useEffect } from "react";
 import Image from "next/image";
 import { motion } from "motion/react";
 import { ArrowRight, Percent, Sparkles, Tag, Truck } from "lucide-react";
-import type { CategoryRow, OfferWithLinks, ProductRow } from "@/lib/catalog/types";
+import type { BannerRow, CategoryRow, OfferWithLinks, ProductRow } from "@/lib/catalog/types";
+import { HomeBannerCarousel } from "./HomeBannerCarousel";
 import { ProductCard } from "./ProductCard";
 import { setCache } from "@/lib/cache/local-cache";
 import { formatEgp, formatShortDate, interpolate } from "@/lib/i18n/formatters";
 import { useLocale } from "@/providers/AppProviders";
+import { useLiveDiscounts } from "@/providers/LiveDiscountsProvider";
 import {
   MotionSection,
   MotionStaggerGrid,
@@ -18,6 +20,7 @@ import {
 } from "@/components/motion/MotionPrimitives";
 
 interface HomeViewProps {
+  banners: BannerRow[];
   categories: CategoryRow[];
   offers: OfferWithLinks[];
   featuredProducts: ProductRow[];
@@ -25,14 +28,17 @@ interface HomeViewProps {
 }
 
 export function HomeView({
+  banners,
   categories,
-  offers,
+  offers: initialOffers,
   featuredProducts,
   totalProductsCount,
 }: HomeViewProps) {
   const { locale, t } = useLocale();
+  const { filterLiveOffers } = useLiveDiscounts();
+  const offers = filterLiveOffers(initialOffers);
 
-  // Populate 1-hour localStorage catalog cache on mount
+  // Populate 30-minute localStorage catalog cache on mount
   useEffect(() => {
     if (categories.length > 0) setCache("categories:all", categories);
     if (offers.length > 0) setCache("offers:active", offers);
@@ -41,6 +47,9 @@ export function HomeView({
 
   return (
     <div className="space-y-14">
+      {/* RestoQR-style Picture-Only Banner Carousel */}
+      {banners.length > 0 && <HomeBannerCarousel banners={banners} />}
+
       {/* Hero Banner */}
       <section className="grid grid-cols-1 items-center gap-8 rounded-3xl border border-outline bg-surface p-6 sm:p-10 lg:grid-cols-12">
         <div className="space-y-5 lg:col-span-7">

@@ -1,5 +1,6 @@
 import type { Database } from "@/lib/supabase/database.types";
 
+export type BannerRow = Database["public"]["Tables"]["banners"]["Row"];
 export type CategoryRow = Database["public"]["Tables"]["categories"]["Row"];
 export type ProductRow = Database["public"]["Tables"]["products"]["Row"];
 export type OfferRow = Database["public"]["Tables"]["offers"]["Row"];

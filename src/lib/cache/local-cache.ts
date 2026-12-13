@@ -1,11 +1,11 @@
 /**
- * 1-Hour TTL Local Cache Layer for El Amal Market (الأمل ماركت)
- * Strict parity with the reference project's 2-tier (L1 Map + L2 localStorage) pattern,
+ * 30-Minute TTL Local Cache Layer for El Amal Market (الأمل ماركت)
+ * 2-tier (L1 Map + L2 localStorage) pattern with instant prefix/catalog invalidation,
  * safely guarded for Next.js SSR, corrupted JSON, and QuotaExceededError.
  */
 
-export const CACHE_PREFIX = "elamal_cache_v1:";
-export const DEFAULT_CATALOG_TTL_MS = 60 * 60 * 1000; // 1 hour (3,600,000 ms)
+export const CACHE_PREFIX = "elamal_cache_v2:";
+export const DEFAULT_CATALOG_TTL_MS = 30 * 60 * 1000; // 30 minutes (1,800,000 ms)
 export const ORDERS_TTL_MS = 10 * 60 * 1000; // 10 minutes
 export const LAYOUT_PREF_KEY = "elamal_layout_pref_v1";
 export const CART_STORAGE_KEY = "elamal_cart_v1";
@@ -149,6 +149,12 @@ export function invalidateCachePrefix(prefix: string): void {
   } catch {
     // Ignore storage errors
   }
+}
+
+export function invalidateCatalogCache(): void {
+  invalidateCachePrefix("categories:");
+  invalidateCachePrefix("products:");
+  invalidateCachePrefix("offers:");
 }
 
 export function purgeExpiredCache(): void {

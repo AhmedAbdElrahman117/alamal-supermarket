@@ -23,7 +23,7 @@ export default async function FavoritesPage() {
 
   const products = (rows ?? [])
     .map((r) => (r as unknown as { product: ProductRow | null }).product)
-    .filter((p): p is ProductRow => Boolean(p && p.is_available));
+    .filter((p): p is ProductRow => Boolean(p && p.is_available && p.is_visible));
 
   return <FavoritesView initialProducts={products} initialAuthenticated={true} />;
 }

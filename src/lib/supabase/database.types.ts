@@ -14,6 +14,49 @@ export type Database = {
   }
   public: {
     Tables: {
+      banners: {
+        Row: {
+          alt_ar: string
+          alt_en: string
+          created_at: string
+          display_order: number
+          ends_at: string | null
+          id: string
+          image_url: string
+          is_active: boolean
+          redirect_url: string | null
+          starts_at: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          alt_ar?: string
+          alt_en?: string
+          created_at?: string
+          display_order?: number
+          ends_at?: string | null
+          id?: string
+          image_url: string
+          is_active?: boolean
+          redirect_url?: string | null
+          starts_at?: string | null
+          updated_at?: string
+        }
+        Update: {
+          alt_ar?: string
+          alt_en?: string
+          created_at?: string
+          display_order?: number
+          ends_at?: string | null
+          id?: string
+          image_url?: string
+          is_active?: boolean
+          redirect_url?: string | null
+          starts_at?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       categories: {
         Row: {
           created_at: string
@@ -356,6 +399,7 @@ export type Database = {
           id: string
           image_url: string
           is_available: boolean
+          is_visible: boolean
           name_ar: string
           name_en: string
           price_egp: number
@@ -377,6 +421,7 @@ export type Database = {
           id?: string
           image_url: string
           is_available?: boolean
+          is_visible?: boolean
           name_ar: string
           name_en: string
           price_egp: number
@@ -397,6 +442,7 @@ export type Database = {
           id?: string
           image_url?: string
           is_available?: boolean
+          is_visible?: boolean
           name_ar?: string
           name_en?: string
           price_egp?: number

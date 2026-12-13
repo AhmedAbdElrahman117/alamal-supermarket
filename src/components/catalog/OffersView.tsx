@@ -10,6 +10,7 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { setCache } from "@/lib/cache/local-cache";
 import { formatEgp, formatShortDate, interpolate } from "@/lib/i18n/formatters";
 import { useLocale } from "@/providers/AppProviders";
+import { useLiveDiscounts } from "@/providers/LiveDiscountsProvider";
 import {
   MotionSection,
   MotionStaggerGrid,
@@ -23,8 +24,17 @@ interface OffersViewProps {
   discountedProducts: ProductRow[];
 }
 
-export function OffersView({ offers, discountedProducts }: OffersViewProps) {
+export function OffersView({
+  offers: initialOffers,
+  discountedProducts: initialDiscountedProducts,
+}: OffersViewProps) {
   const { locale, t } = useLocale();
+  const { filterLiveOffers, applyLiveProduct } = useLiveDiscounts();
+
+  const offers = filterLiveOffers(initialOffers);
+  const discountedProducts = initialDiscountedProducts
+    .map((p) => applyLiveProduct(p))
+    .filter((p) => typeof p.sale_price_egp === "number" && p.sale_price_egp < p.price_egp);
 
   useEffect(() => {
     setCache("offers:active", offers);
