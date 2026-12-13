@@ -96,7 +96,9 @@ export function CategoryBrowser({
     if (trimmed === initialSearch) return;
     const id = window.setTimeout(() => {
       const nextUrl = buildCategoryUrl(slug, { page: 1, q: trimmed, sort });
-      router.replace(nextUrl, { scroll: false });
+      startTransition(() => {
+        router.replace(nextUrl, { scroll: false });
+      });
     }, 300);
     return () => window.clearTimeout(id);
   }, [initialSearch, router, search, slug, sort]);

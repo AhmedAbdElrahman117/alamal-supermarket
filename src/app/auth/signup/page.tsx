@@ -7,7 +7,7 @@ import { Eye, EyeOff, Loader2, UserPlus } from "lucide-react";
 import { AuthCardShell } from "@/components/auth/AuthCardShell";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { isValidEgyptianMobile, normalizeEgyptianPhone } from "@/lib/payments/validators";
-import { useAuth, useLocale, useToast } from "@/providers/AppProviders";
+import { useLocale, useToast } from "@/providers/AppProviders";
 
 function SignupFormInner() {
   const router = useRouter();
@@ -16,7 +16,6 @@ function SignupFormInner() {
   const safeNext = nextPath.startsWith("/") && !nextPath.startsWith("//") ? nextPath : "/";
 
   const { t } = useLocale();
-  const { refreshProfile } = useAuth();
   const { pushToast } = useToast();
   const supabase = useMemo(() => createSupabaseBrowserClient(), []);
 
@@ -77,30 +76,15 @@ function SignupFormInner() {
 
       if (!data.session || !data.user) {
         setInfoMsg(
-          "Account created! Please confirm your email from your inbox, then sign in to complete setup."
+          "Account created! Please confirm your email from your inbox, then sign in to add your delivery address & Google Maps location."
         );
         return;
       }
 
-      const { error: rpcError } = await supabase.rpc("sign_in_customer", {
-        p_id: data.user.id,
-        p_full_name: cleanName,
-        p_email: cleanEmail,
-        p_phone: cleanPhone,
-      });
-
-      if (rpcError) {
-        if (rpcError.code === "23505") {
-          setErrorMsg("This Egyptian phone number is already linked to another account.");
-        } else {
-          setErrorMsg(rpcError.message);
-        }
-        return;
-      }
-
-      await refreshProfile();
+      // Route to Complete Profile to add address details & Google Maps location
+      // (phone is already stored in user_metadata so it won't be asked again)
       pushToast(t.createAccountBtn, "success");
-      router.replace(safeNext);
+      router.replace(`/auth/complete-profile?next=${encodeURIComponent(safeNext)}`);
       router.refresh();
     } catch {
       setErrorMsg("Could not create your account right now. Please try again.");

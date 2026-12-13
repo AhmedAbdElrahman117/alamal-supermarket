@@ -238,7 +238,7 @@ export type Database = {
           subtotal_egp: number
           total_egp: number
           updated_at: string
-          user_id: string
+          user_id: string | null
         }
         ComputedFields: never
         Insert: {
@@ -421,26 +421,44 @@ export type Database = {
       users: {
         Row: {
           created_at: string
+          delivery_address_text: string | null
+          delivery_city: string | null
+          delivery_governorate: string
+          delivery_notes: string | null
           email: string
           full_name: string
           id: string
+          location_lat: number | null
+          location_lng: number | null
           phone: string
           updated_at: string
         }
         ComputedFields: never
         Insert: {
           created_at?: string
+          delivery_address_text?: string | null
+          delivery_city?: string | null
+          delivery_governorate?: string
+          delivery_notes?: string | null
           email: string
           full_name: string
           id: string
+          location_lat?: number | null
+          location_lng?: number | null
           phone: string
           updated_at?: string
         }
         Update: {
           created_at?: string
+          delivery_address_text?: string | null
+          delivery_city?: string | null
+          delivery_governorate?: string
+          delivery_notes?: string | null
           email?: string
           full_name?: string
           id?: string
+          location_lat?: number | null
+          location_lng?: number | null
           phone?: string
           updated_at?: string
         }
@@ -502,9 +520,15 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: {
           created_at: string
+          delivery_address_text: string | null
+          delivery_city: string | null
+          delivery_governorate: string
+          delivery_notes: string | null
           email: string
           full_name: string
           id: string
+          location_lat: number | null
+          location_lng: number | null
           phone: string
           updated_at: string
         }[]
@@ -517,16 +541,28 @@ export type Database = {
       }
       sign_in_customer: {
         Args: {
+          p_delivery_address_text?: string | null
+          p_delivery_city?: string | null
+          p_delivery_governorate?: string
+          p_delivery_notes?: string | null
           p_email: string
           p_full_name: string
           p_id: string
+          p_location_lat?: number | null
+          p_location_lng?: number | null
           p_phone: string
         }
         Returns: {
           created_at: string
+          delivery_address_text: string | null
+          delivery_city: string | null
+          delivery_governorate: string
+          delivery_notes: string | null
           email: string
           full_name: string
           id: string
+          location_lat: number | null
+          location_lng: number | null
           phone: string
           updated_at: string
         }[]

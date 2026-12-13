@@ -1,8 +1,7 @@
 "use client";
 
-import React, { startTransition, useCallback, useLayoutEffect } from "react";
+import React from "react";
 import Link, { type LinkProps } from "next/link";
-import { usePathname, useRouter } from "next/navigation";
 import { motion, type HTMLMotionProps, type Variants } from "motion/react";
 
 type ViewTransitionInstance = {
@@ -16,21 +15,7 @@ type ViewTransitionDocument = Document & {
   startViewTransition?: (callback: () => void | Promise<void>) => ViewTransitionInstance;
 };
 
-let pendingRouteResolve: (() => void) | null = null;
-let pendingRouteTimer: ReturnType<typeof setTimeout> | null = null;
 let activeTransition: ViewTransitionInstance | null = null;
-
-function flushPendingRouteTransition() {
-  if (pendingRouteTimer) {
-    clearTimeout(pendingRouteTimer);
-    pendingRouteTimer = null;
-  }
-  if (pendingRouteResolve) {
-    const resolve = pendingRouteResolve;
-    pendingRouteResolve = null;
-    resolve();
-  }
-}
 
 export function supportsViewTransitions(): boolean {
   if (typeof document === "undefined" || typeof window === "undefined") return false;
@@ -40,23 +25,17 @@ export function supportsViewTransitions(): boolean {
 }
 
 /**
- * Mounted once in AppProviders so any in-flight View Transition resolves
- * the exact frame React commits the new route.
+ * No-op kept for backward compatibility with AppProviders.
  */
 export function ViewTransitionRouteSync() {
-  const pathname = usePathname();
-
-  useLayoutEffect(() => {
-    flushPendingRouteTransition();
-  }, [pathname]);
-
   return null;
 }
 
-export function startSafeViewTransition(
-  callback: () => void | Promise<void>,
-  options?: { waitForRouteCommit?: boolean }
-) {
+/**
+ * Safely invokes the native View Transitions API for synchronous visual state
+ * transitions (such as Light/Dark theme and EN/AR direction toggles).
+ */
+export function startSafeViewTransition(callback: () => void | Promise<void>) {
   if (!supportsViewTransitions()) {
     void callback();
     return;
@@ -64,8 +43,6 @@ export function startSafeViewTransition(
 
   const doc = document as ViewTransitionDocument;
 
-  // Cancel any previous in-flight transition cleanly so rapid nav clicks never break up
-  flushPendingRouteTransition();
   if (activeTransition?.skipTransition) {
     try {
       activeTransition.skipTransition();
@@ -76,24 +53,11 @@ export function startSafeViewTransition(
   }
 
   try {
-    const transition = doc.startViewTransition!(() => {
-      if (!options?.waitForRouteCommit) {
-        return callback();
-      }
-      return new Promise<void>((resolve) => {
-        pendingRouteResolve = resolve;
-        // Safety fallback so slow server fetches never freeze the screen
-        pendingRouteTimer = setTimeout(() => {
-          flushPendingRouteTransition();
-        }, 260);
-        void callback();
-      });
-    });
-
+    const transition = doc.startViewTransition!(() => callback());
     activeTransition = transition;
     transition.finished
       .catch(() => {
-        // Ignore AbortError when user clicks another link rapidly
+        // Ignore AbortError on rapid toggles
       })
       .finally(() => {
         if (activeTransition === transition) {
@@ -114,72 +78,13 @@ export type TransitionLinkProps = Omit<
     replace?: boolean;
   };
 
-export function TransitionLink({
-  href,
-  onClick,
-  replace = false,
-  target,
-  ...rest
-}: TransitionLinkProps) {
-  const router = useRouter();
-  const pathname = usePathname();
-
-  const handleClick = useCallback(
-    (e: React.MouseEvent<HTMLAnchorElement>) => {
-      onClick?.(e);
-      if (e.defaultPrevented) return;
-      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
-      if (target && target !== "_self") return;
-
-      const hrefString = typeof href === "string" ? href : href.pathname || "";
-      if (
-        !hrefString ||
-        hrefString.startsWith("http") ||
-        hrefString.startsWith("mailto:") ||
-        hrefString.startsWith("tel:") ||
-        hrefString.startsWith("#")
-      ) {
-        return;
-      }
-
-      const currentFull =
-        typeof window !== "undefined"
-          ? `${window.location.pathname}${window.location.search}`
-          : pathname;
-      if (hrefString === currentFull) return;
-
-      const targetPathname = hrefString.split("?")[0];
-      const isRouteChange = targetPathname !== pathname;
-
-      e.preventDefault();
-      if (!isRouteChange) {
-        startTransition(() => {
-          if (replace) {
-            router.replace(hrefString);
-          } else {
-            router.push(hrefString);
-          }
-        });
-        return;
-      }
-
-      startSafeViewTransition(
-        () => {
-          startTransition(() => {
-            if (replace) {
-              router.replace(hrefString);
-            } else {
-              router.push(hrefString);
-            }
-          });
-        },
-        { waitForRouteCommit: true }
-      );
-    },
-    [href, onClick, pathname, replace, router, target]
-  );
-
-  return <Link href={href} target={target} replace={replace} onClick={handleClick} {...rest} />;
+/**
+ * Uses Next.js native Link without blocking InnerLayoutRouter's concurrent
+ * RSC transitions; route entrance animation is handled smoothly by template.tsx
+ * and CSS @view-transition.
+ */
+export function TransitionLink({ children, ...rest }: TransitionLinkProps) {
+  return <Link {...rest}>{children}</Link>;
 }
 
 export const MOTION_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];

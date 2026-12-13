@@ -1,4 +1,7 @@
-import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { unstable_cache } from "next/cache";
+import { createClient } from "@supabase/supabase-js";
+import type { Database } from "@/lib/supabase/database.types";
+import { getSupabaseEnv } from "@/lib/supabase/env";
 import type {
   CategoryRow,
   OfferWithLinks,
@@ -7,36 +10,51 @@ import type {
   ProductWithCategory,
 } from "./types";
 
-export async function fetchActiveCategoriesServer(): Promise<CategoryRow[]> {
-  const supabase = await createSupabaseServerClient();
-  const { data, error } = await supabase
-    .from("categories")
-    .select("*")
-    .eq("is_active", true)
-    .order("display_order", { ascending: true });
-  if (error || !data) return [];
-  return data;
+function createPublicCatalogClient() {
+  const { url, publishableKey } = getSupabaseEnv();
+  return createClient<Database>(url, publishableKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
 }
 
-export async function fetchActiveOffersServer(): Promise<OfferWithLinks[]> {
-  const supabase = await createSupabaseServerClient();
-  const nowIso = new Date().toISOString();
-  const { data, error } = await supabase
-    .from("offers")
-    .select(
-      "*, product:products(id,slug,name_en,name_ar,price_egp,sale_price_egp), category:categories(id,slug,name_en,name_ar)"
-    )
-    .eq("is_active", true)
-    .lte("starts_at", nowIso)
-    .gt("ends_at", nowIso)
-    .order("ends_at", { ascending: true });
+export const fetchActiveCategoriesServer = unstable_cache(
+  async (): Promise<CategoryRow[]> => {
+    const supabase = createPublicCatalogClient();
+    const { data, error } = await supabase
+      .from("categories")
+      .select("*")
+      .eq("is_active", true)
+      .order("display_order", { ascending: true });
+    if (error || !data) return [];
+    return data;
+  },
+  ["active-categories-v1"],
+  { revalidate: 60 }
+);
 
-  if (error || !data) return [];
-  return data as unknown as OfferWithLinks[];
-}
+export const fetchActiveOffersServer = unstable_cache(
+  async (): Promise<OfferWithLinks[]> => {
+    const supabase = createPublicCatalogClient();
+    const nowIso = new Date().toISOString();
+    const { data, error } = await supabase
+      .from("offers")
+      .select(
+        "*, product:products(id,slug,name_en,name_ar,price_egp,sale_price_egp), category:categories(id,slug,name_en,name_ar)"
+      )
+      .eq("is_active", true)
+      .lte("starts_at", nowIso)
+      .gt("ends_at", nowIso)
+      .order("ends_at", { ascending: true });
+
+    if (error || !data) return [];
+    return data as unknown as OfferWithLinks[];
+  },
+  ["active-offers-v1"],
+  { revalidate: 60 }
+);
 
 export async function fetchFeaturedProductsServer(limit = 12): Promise<ProductRow[]> {
-  const supabase = await createSupabaseServerClient();
+  const supabase = createPublicCatalogClient();
   const { data, error } = await supabase
     .from("products")
     .select("*")
@@ -70,7 +88,7 @@ export async function fetchCategoryAndProductsServer(
   pageSize: number;
   totalPages: number;
 }> {
-  const supabase = await createSupabaseServerClient();
+  const supabase = createPublicCatalogClient();
   const categories = await fetchActiveCategoriesServer();
   const activeCategory = slug === "all" ? null : categories.find((c) => c.slug === slug) ?? null;
 
@@ -142,7 +160,7 @@ export async function fetchProductDetailServer(slug: string): Promise<{
   reviews: ProductReviewRow[];
   related: ProductRow[];
 }> {
-  const supabase = await createSupabaseServerClient();
+  const supabase = createPublicCatalogClient();
   const { data: productData, error } = await supabase
     .from("products")
     .select("*, category:categories(id,slug,name_en,name_ar)")
@@ -179,7 +197,7 @@ export async function fetchProductDetailServer(slug: string): Promise<{
 }
 
 export async function fetchDiscountedProductsServer(): Promise<ProductRow[]> {
-  const supabase = await createSupabaseServerClient();
+  const supabase = createPublicCatalogClient();
   const { data, error } = await supabase
     .from("products")
     .select("*")

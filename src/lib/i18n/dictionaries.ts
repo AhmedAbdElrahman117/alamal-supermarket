@@ -173,9 +173,26 @@ export const DICTIONARIES = {
     signUpLink: "Sign up",
     signInLink: "Sign in",
     completeProfileTitle: "Complete your profile",
-    completeProfileSubtitle: "Add your Egyptian mobile number to finish setting up your El Amal Market account.",
+    completeProfileSubtitle: "Add your delivery address and pin your location on Google Maps (Cairo, Alexandria & Beni Suef).",
     completeProfileBtn: "Complete Setup",
     cancelAndSignOut: "Cancel & Sign Out",
+    savedPhoneBadge: "Verified phone from signup",
+    shippingZonesNotice: "Delivery is currently available in Cairo, Alexandria, and Beni Suef only.",
+    googleMapsSectionTitle: "Pin Location on Google Maps",
+    openGoogleMapsBtn: "Open Google Maps",
+    googleMapsHelperText:
+      "Use GPS, choose a city preset, or open Google Maps, copy your location link/coordinates, and paste it below.",
+    useCurrentLocationBtn: "Use My Location",
+    detectingLocation: "Detecting...",
+    pasteGoogleMapsPlaceholder: "Paste Google Maps link or lat, lng (e.g. 30.0444, 31.2357)",
+    applyLocationBtn: "Apply",
+    locationGpsUnavailable: "Geolocation is not supported by your browser.",
+    locationGpsDenied: "Could not access your GPS location. Please allow permission or paste a Google Maps link.",
+    locationInvalidLink: "Could not read coordinates. Paste a Google Maps URL or latitude, longitude (e.g. 30.0444, 31.2357).",
+    shippingZoneSupportedPrefix: "Delivery available in:",
+    shippingOutsideZonesError:
+      "Sorry, we don't ship to this location. We currently deliver to Cairo, Alexandria, and Beni Suef only.",
+    locationRequiredError: "Please select your delivery location on Google Maps before continuing.",
     forgotTitle: "Reset your password",
     forgotSubtitle: "Enter your email address and we'll send you a secure password reset link.",
     sendResetLinkBtn: "Send Reset Link",
@@ -253,9 +270,20 @@ export const DICTIONARIES = {
 
     // Profile
     profileTitle: "Account Profile",
-    profileSubtitle: "Manage your name, Egyptian delivery phone number, and preferences.",
+    profileSubtitle: "Manage your name, Egyptian delivery phone number, saved address, and account.",
     profileUpdatedToast: "Profile updated successfully.",
     saveChangesBtn: "Save Changes",
+    profileAddressTitle: "Saved Delivery Address & Map Pin",
+    profileAddressSubtitle: "This address is automatically pre-filled when you place an order.",
+    dangerZoneTitle: "Danger Zone",
+    dangerZoneSubtitle:
+      "Permanently delete your account, profile, and saved favorites. Your past order records will remain safely archived for accounting and delivery tracking.",
+    deleteAccountBtn: "Delete Account",
+    deletingAccountBtn: "Deleting Account...",
+    deleteAccountConfirmTitle: "Delete your account permanently?",
+    deleteAccountConfirmBody:
+      "This action cannot be undone. Your account and profile will be permanently removed, while your past orders will be preserved.",
+    accountDeletedToast: "Your account has been permanently deleted.",
 
     // Footer
     footerDescription: "Fast, reliable Egyptian online supermarket delivering everyday essentials with transparent EGP pricing.",
@@ -455,9 +483,26 @@ export const DICTIONARIES = {
     signUpLink: "إنشاء حساب",
     signInLink: "تسجيل الدخول",
     completeProfileTitle: "أكمل ملفك الشخصي",
-    completeProfileSubtitle: "أضف رقم موبايلك المصري لإتمام إعداد حسابك في الأمل ماركت.",
+    completeProfileSubtitle: "أضف تفاصيل عنوان التوصيل وحدد موقعك على خرائط جوجل (القاهرة والإسكندرية وبني سويف).",
     completeProfileBtn: "إتمام التسجيل",
     cancelAndSignOut: "إلغاء وتسجيل الخروج",
+    savedPhoneBadge: "رقم الهاتف المحفوظ من التسجيل",
+    shippingZonesNotice: "التوصيل متاح حالياً في القاهرة والإسكندرية وبني سويف فقط.",
+    googleMapsSectionTitle: "تحديد الموقع على خرائط جوجل",
+    openGoogleMapsBtn: "افتح خرائط جوجل",
+    googleMapsHelperText:
+      "استخدم موقعك الحالي (GPS)، أو اختر المحافظة، أو افتح خرائط جوجل وانسخ رابط الموقع أو الإحداثيات والصقها بالأسفل.",
+    useCurrentLocationBtn: "استخدم موقعي الحالي",
+    detectingLocation: "جارٍ تحديد الموقع...",
+    pasteGoogleMapsPlaceholder: "الصق رابط خرائط جوجل أو الإحداثيات (مثال: 30.0444, 31.2357)",
+    applyLocationBtn: "تطبيق",
+    locationGpsUnavailable: "المتصفح لا يدعم تحديد الموقع التلقائي.",
+    locationGpsDenied: "تعذر الوصول لموقعك الحالي. اسمح بصلاحية الموقع أو الصق رابط خرائط جوجل.",
+    locationInvalidLink: "تعذر قراءة الإحداثيات. الصق رابط خرائط جوجل أو خط العرض والطول (مثال: 30.0444, 31.2357).",
+    shippingZoneSupportedPrefix: "التوصيل متاح في:",
+    shippingOutsideZonesError:
+      "عذراً، لا نوفر التوصيل إلى هذا الموقع حالياً. التوصيل متاح فقط في القاهرة والإسكندرية وبني سويف.",
+    locationRequiredError: "يرجى تحديد موقع التوصيل على خرائط جوجل قبل المتابعة.",
     forgotTitle: "استعادة كلمة المرور",
     forgotSubtitle: "أدخل بريدك الإلكتروني وسنرسل لك رابطاً آمناً لإعادة تعيين كلمة المرور.",
     sendResetLinkBtn: "إرسال رابط الاستعادة",
@@ -535,9 +580,20 @@ export const DICTIONARIES = {
 
     // Profile
     profileTitle: "ملفي الشخصي",
-    profileSubtitle: "عدّل اسمك ورقم موبايلك المصري وتفضيلاتك.",
+    profileSubtitle: "عدّل اسمك ورقم موبايلك المصري وعنوان التوصيل المحفوظ وإعدادات حسابك.",
     profileUpdatedToast: "تم تحديث ملفك الشخصي بنجاح.",
     saveChangesBtn: "حفظ التغييرات",
+    profileAddressTitle: "عنوان التوصيل المحفوظ وموقع الخريطة",
+    profileAddressSubtitle: "يتم تعبئة هذا العنوان تلقائياً عند إتمام أي طلب جديد.",
+    dangerZoneTitle: "منطقة الخطر",
+    dangerZoneSubtitle:
+      "حذف حسابك وملفك الشخصي وقائمة المفضلة نهائياً. ستبقى سجلات طلباتك السابقة محفوظة بأمان لأغراض المتابعة والفواتير.",
+    deleteAccountBtn: "حذف الحساب",
+    deletingAccountBtn: "جارٍ حذف الحساب...",
+    deleteAccountConfirmTitle: "هل تريد حذف حسابك نهائياً؟",
+    deleteAccountConfirmBody:
+      "لا يمكن التراجع عن هذا الإجراء. سيتم حذف حسابك وبياناتك الشخصية نهائياً مع الإبقاء على سجلات طلباتك السابقة.",
+    accountDeletedToast: "تم حذف حسابك نهائياً.",
 
     // Footer
     footerDescription: "سوبر ماركت إلكتروني مصري سريع وموثوق لتوصيل احتياجات البيت اليومية بأسعار شفافة بالجنيه المصري.",

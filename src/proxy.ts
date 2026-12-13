@@ -19,6 +19,18 @@ function getSafeNextParam(raw: string | null): string {
 
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
+  const { pathname, search } = request.nextUrl;
+  const isProtected = isProtectedPath(pathname);
+  const isAuthRoute =
+    pathname === "/auth/login" ||
+    pathname === "/auth/signup" ||
+    pathname === "/auth/complete-profile";
+
+  // Fast path: public pages don't need a blocking remote Supabase auth round-trip.
+  if (!isProtected && !isAuthRoute) {
+    return response;
+  }
+
   const { url, publishableKey } = getSupabaseEnv();
 
   const supabase = createServerClient<Database>(url, publishableKey, {
@@ -36,17 +48,11 @@ export async function proxy(request: NextRequest) {
     },
   });
 
-  const { pathname, search } = request.nextUrl;
   const {
     data: { user },
   } = await supabase.auth.getUser();
 
-  const needsProfileCheck =
-    Boolean(user) &&
-    (isProtectedPath(pathname) ||
-      pathname === "/auth/login" ||
-      pathname === "/auth/signup" ||
-      pathname === "/auth/complete-profile");
+  const needsProfileCheck = Boolean(user) && (isProtected || isAuthRoute);
 
   let hasCompletedProfile = false;
   if (needsProfileCheck && user) {
@@ -107,6 +113,6 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
+    "/((?!_next/static|_next/image|api/favicon|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
   ],
 };

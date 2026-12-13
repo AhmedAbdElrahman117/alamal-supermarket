@@ -18,7 +18,7 @@ import {
 import { placeOrderAction } from "@/actions/orders.actions";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { invalidateCachePrefix } from "@/lib/cache/local-cache";
-import { EGYPTIAN_GOVERNORATES } from "@/lib/i18n/dictionaries";
+import { SUPPORTED_SHIPPING_ZONES } from "@/lib/location/shipping-zones";
 import { formatEgp, formatInteger } from "@/lib/i18n/formatters";
 import {
   detectCardBrand,
@@ -60,12 +60,12 @@ export function CheckoutClient({ profile }: CheckoutClientProps) {
   const { pushToast } = useToast();
   const { items, subtotalEgp, discountEgp, deliveryFeeEgp, totalEgp, clearCart } = useCart();
 
-  // Delivery text fields (zero maps/geolocation)
-  const [governorate, setGovernorate] = useState("Cairo");
-  const [city, setCity] = useState("");
-  const [addressText, setAddressText] = useState("");
+  // Pre-fill delivery fields from the customer's completed profile
+  const [governorate, setGovernorate] = useState(profile.delivery_governorate || "Cairo");
+  const [city, setCity] = useState(profile.delivery_city || "");
+  const [addressText, setAddressText] = useState(profile.delivery_address_text || "");
   const [deliveryPhone, setDeliveryPhone] = useState(profile.phone || "");
-  const [deliveryNotes, setDeliveryNotes] = useState("");
+  const [deliveryNotes, setDeliveryNotes] = useState(profile.delivery_notes || "");
 
   // Payment method state (ephemeral only — never stored in localStorage or DB)
   const [paymentMethod, setPaymentMethod] = useState<EgyptianPaymentMethod>("vodafone_cash");
@@ -239,7 +239,7 @@ export function CheckoutClient({ profile }: CheckoutClientProps) {
                   onChange={(e) => setGovernorate(e.target.value)}
                   className="glow-input w-full rounded-xl px-3.5 py-2.5 text-sm text-ink outline-none"
                 >
-                  {EGYPTIAN_GOVERNORATES.map((gov) => (
+                  {SUPPORTED_SHIPPING_ZONES.map((gov) => (
                     <option key={gov.value} value={gov.value}>
                       {locale === "ar" ? gov.ar : gov.en}
                     </option>
