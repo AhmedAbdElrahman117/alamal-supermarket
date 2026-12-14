@@ -102,7 +102,7 @@ export function Header() {
               fill
               priority
               sizes="44px"
-              className="scale-[1.35] object-cover object-[50%_40%]"
+              className="scale-135 object-cover object-[50%_40%]"
             />
           </motion.span>
           <span className="flex flex-col">
@@ -253,7 +253,7 @@ export function Header() {
                       animate={{ scale: 1, opacity: 1 }}
                       exit={{ scale: 0.4, opacity: 0 }}
                       transition={SPRING_SNAPPY}
-                      className="ltr-isolate absolute -end-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-heart px-1 font-mono text-[10px] font-bold text-white"
+                      className="ltr-isolate absolute -inset-e-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-heart px-1 font-mono text-[10px] font-bold text-white"
                     >
                       {formatInteger(favoriteIds.size)}
                     </motion.span>
@@ -324,7 +324,7 @@ export function Header() {
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, y: -6, scale: 0.96 }}
                     transition={{ duration: 0.18, ease: MOTION_EASE }}
-                    className="absolute end-0 mt-2 w-52 origin-top-right overflow-hidden rounded-2xl border border-outline bg-surface p-1.5 shadow-xl"
+                    className="absolute inset-e-0 mt-2 w-52 origin-top-right overflow-hidden rounded-2xl border border-outline bg-surface p-1.5 shadow-xl"
                   >
                     {!isProfileComplete && (
                       <TransitionLink

@@ -623,7 +623,7 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
                           animate={{ opacity: 1 }}
                           exit={{ opacity: 0 }}
                           transition={{ duration: 0.2 }}
-                          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
+                          className="fixed inset-0 z-100 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
                           role="dialog"
                           aria-modal="true"
                           aria-labelledby="auth-required-title"
@@ -720,7 +720,7 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
 
                 {/* Live Toast Notifications Viewport */}
                 <div
-                  className="pointer-events-none fixed bottom-4 end-4 z-50 flex flex-col gap-2"
+                  className="pointer-events-none fixed bottom-4 inset-e-4 z-50 flex flex-col gap-2"
                   role="status"
                   aria-live="polite"
                 >

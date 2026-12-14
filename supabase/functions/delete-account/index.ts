@@ -1,3 +1,4 @@
+// @ts-nocheck — Deno Edge Function (executed by Supabase Edge Runtime, not Node/Next.js)
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.50.0";
 

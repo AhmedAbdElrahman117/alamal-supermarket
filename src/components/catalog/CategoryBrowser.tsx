@@ -230,7 +230,7 @@ export function CategoryBrowser({
       <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
         <div className="glow-input relative flex-1 md:max-w-md rounded-xl">
           <Search
-            className="pointer-events-none absolute start-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-subtle"
+            className="pointer-events-none absolute inset-s-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-subtle"
             aria-hidden="true"
           />
           <input

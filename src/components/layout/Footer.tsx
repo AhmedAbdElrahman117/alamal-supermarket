@@ -43,7 +43,7 @@ export function Footer() {
               alt={t.brandName}
               fill
               sizes="44px"
-              className="scale-[1.35] object-cover object-[50%_40%]"
+              className="scale-135 object-cover object-[50%_40%]"
             />
           </motion.span>
           <div>

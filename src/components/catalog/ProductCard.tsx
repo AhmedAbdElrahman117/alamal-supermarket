@@ -59,7 +59,7 @@ export function ProductCard({ product: initialProduct, layout = "grid" }: Produc
         transition={SPRING_SNAPPY}
         className="glow-card flex flex-col gap-4 rounded-2xl p-3.5 sm:flex-row sm:items-center"
       >
-        <div className="relative h-28 w-full shrink-0 overflow-hidden rounded-xl bg-surface-raised sm:h-28 sm:w-36">
+        <div className="relative h-28 w-full shrink-0 overflow-hidden rounded-xl bg-surface-raised sm:w-36">
           <TransitionLink href={`/product/${product.slug}`} className="block h-full w-full">
             <Image
               src={product.image_url}
@@ -82,7 +82,7 @@ export function ProductCard({ product: initialProduct, layout = "grid" }: Produc
             onClick={() => void toggleFavorite(product.id)}
             aria-pressed={favorited}
             aria-label={favorited ? t.removeFavoriteAria : t.addFavoriteAria}
-            className="absolute end-2 top-2 z-10 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-surface/90 shadow-sm backdrop-blur-xs"
+            className="absolute inset-e-2 top-2 z-10 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-surface/90 shadow-sm backdrop-blur-xs"
           >
             <Heart
               className={`h-4 w-4 transition-colors ${favorited ? "fill-heart text-heart" : "text-muted"}`}
@@ -220,7 +220,7 @@ export function ProductCard({ product: initialProduct, layout = "grid" }: Produc
           onClick={() => void toggleFavorite(product.id)}
           aria-pressed={favorited}
           aria-label={favorited ? t.removeFavoriteAria : t.addFavoriteAria}
-          className="absolute end-2.5 top-2.5 z-10 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-surface/92 shadow-sm backdrop-blur-xs"
+          className="absolute inset-e-2.5 top-2.5 z-10 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-surface/92 shadow-sm backdrop-blur-xs"
         >
           <Heart
             className={`h-4 w-4 transition-colors ${favorited ? "fill-heart text-heart" : "text-muted"}`}
@@ -229,7 +229,7 @@ export function ProductCard({ product: initialProduct, layout = "grid" }: Produc
         </motion.button>
         {(outOfStock || lowStock) && (
           <span
-            className={`absolute bottom-2 start-2 rounded-full px-2.5 py-0.5 text-[11px] font-semibold backdrop-blur-xs ${
+            className={`absolute bottom-2 inset-s-2 rounded-full px-2.5 py-0.5 text-[11px] font-semibold backdrop-blur-xs ${
               outOfStock
                 ? "bg-danger-tint/95 text-danger"
                 : "bg-surface/90 text-ink"

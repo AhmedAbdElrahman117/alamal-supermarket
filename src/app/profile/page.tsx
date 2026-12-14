@@ -177,7 +177,7 @@ export default function ProfilePage() {
             {t.emailLabel}
           </label>
           <div className="relative">
-            <Mail className="pointer-events-none absolute start-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-subtle" />
+            <Mail className="pointer-events-none absolute inset-s-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-subtle" />
             <input
               id="profile-email"
               type="email"
@@ -194,7 +194,7 @@ export default function ProfilePage() {
               {t.fullNameLabel}
             </label>
             <div className="relative">
-              <User className="pointer-events-none absolute start-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-brand" />
+              <User className="pointer-events-none absolute inset-s-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-brand" />
               <input
                 id="profile-name"
                 type="text"
@@ -211,7 +211,7 @@ export default function ProfilePage() {
               {t.phoneLabel}
             </label>
             <div className="relative">
-              <Phone className="pointer-events-none absolute start-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-brand" />
+              <Phone className="pointer-events-none absolute inset-s-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-brand" />
               <input
                 id="profile-phone"
                 type="tel"

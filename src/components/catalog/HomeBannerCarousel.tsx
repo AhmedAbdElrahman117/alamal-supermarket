@@ -107,7 +107,7 @@ export function HomeBannerCarousel({ banners }: HomeBannerCarouselProps) {
     const alt = locale === "ar" ? only.alt_ar : only.alt_en;
     const redirect = normalizeRedirectUrl(only.redirect_url);
     const img = (
-      <div className="relative aspect-21/9 max-h-80 w-full overflow-hidden rounded-2xl border-2 border-brand/70 bg-surface-raised shadow-md">
+      <div className="relative aspect-7/3 max-h-80 w-full overflow-hidden rounded-2xl border-2 border-brand/70 bg-surface-raised shadow-md">
         <Image src={only.image_url} alt={alt} fill priority sizes="100vw" className="object-cover" />
       </div>
     );
@@ -193,7 +193,7 @@ export function HomeBannerCarousel({ banners }: HomeBannerCarouselProps) {
                 ease: MOTION_EASE,
               }}
               style={{ zIndex: isCenter ? 20 : isAdjacent ? 10 : 0 }}
-              className={`absolute inset-y-0 inset-x-0 mx-auto w-full overflow-hidden rounded-2xl md:w-[62%] ${
+              className={`absolute inset-0 mx-auto w-full overflow-hidden rounded-2xl md:w-[62%] ${
                 isCenter
                   ? "border-2 border-brand/80 shadow-[0_14px_34px_-14px_color-mix(in_srgb,var(--brand)_48%,transparent)]"
                   : "border border-outline"
@@ -243,7 +243,7 @@ export function HomeBannerCarousel({ banners }: HomeBannerCarouselProps) {
           transition={SPRING_SNAPPY}
           onClick={goPrev}
           aria-label={locale === "ar" ? "البانر السابق" : "Previous banner"}
-          className="absolute start-2 top-1/2 z-30 flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-outline bg-surface/90 text-ink shadow-md backdrop-blur-xs transition hover:border-brand hover:text-brand sm:h-10 sm:w-10"
+          className="absolute inset-s-2 top-1/2 z-30 flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-outline bg-surface/90 text-ink shadow-md backdrop-blur-xs transition hover:border-brand hover:text-brand sm:h-10 sm:w-10"
         >
           <ChevronLeft className="h-5 w-5 rtl:rotate-180" aria-hidden="true" />
         </motion.button>
@@ -255,7 +255,7 @@ export function HomeBannerCarousel({ banners }: HomeBannerCarouselProps) {
           transition={SPRING_SNAPPY}
           onClick={goNext}
           aria-label={locale === "ar" ? "البانر التالي" : "Next banner"}
-          className="absolute end-2 top-1/2 z-30 flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-outline bg-surface/90 text-ink shadow-md backdrop-blur-xs transition hover:border-brand hover:text-brand sm:h-10 sm:w-10"
+          className="absolute inset-e-2 top-1/2 z-30 flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-outline bg-surface/90 text-ink shadow-md backdrop-blur-xs transition hover:border-brand hover:text-brand sm:h-10 sm:w-10"
         >
           <ChevronRight className="h-5 w-5 rtl:rotate-180" aria-hidden="true" />
         </motion.button>

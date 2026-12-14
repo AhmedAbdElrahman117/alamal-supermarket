@@ -425,7 +425,7 @@ export function CheckoutClient({ profile }: CheckoutClientProps) {
                   {t.walletPhoneLabel} ({walletLabel(paymentMethod)})
                 </label>
                 <div className="relative">
-                  <Smartphone className="pointer-events-none absolute start-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-brand" />
+                  <Smartphone className="pointer-events-none absolute inset-s-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-brand" />
                   <input
                     id="wallet-phone"
                     type="tel"
