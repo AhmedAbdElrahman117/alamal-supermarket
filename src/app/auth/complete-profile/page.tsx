@@ -201,12 +201,11 @@ function CompleteProfileInner() {
               <input
                 id="complete-name"
                 type="text"
-                dir="auto"
                 required
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
                 placeholder={t.fullNamePlaceholder}
-                className="glow-input w-full rounded-xl px-3.5 py-2.5 text-sm text-ink outline-none"
+                className="glow-input w-full rounded-xl px-3.5 py-2.5 text-start text-sm text-ink outline-none"
               />
             </div>
           </div>
@@ -236,7 +235,9 @@ function CompleteProfileInner() {
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 placeholder={t.phonePlaceholder}
-                className="glow-input w-full rounded-xl px-3.5 py-2.5 font-mono text-sm text-ink outline-none"
+                className={`glow-input w-full rounded-xl px-3.5 py-2.5 font-mono text-sm text-ink outline-none ${
+                  locale === "ar" ? "text-right" : "text-left"
+                }`}
               />
             </div>
           )}
@@ -272,12 +273,11 @@ function CompleteProfileInner() {
               <input
                 id="complete-city"
                 type="text"
-                dir="auto"
                 required
                 value={city}
                 onChange={(e) => setCity(e.target.value)}
                 placeholder={t.cityPlaceholder}
-                className="glow-input w-full rounded-xl px-3.5 py-2.5 text-sm text-ink outline-none"
+                className="glow-input w-full rounded-xl px-3.5 py-2.5 text-start text-sm text-ink outline-none"
               />
             </div>
           </div>
@@ -289,12 +289,11 @@ function CompleteProfileInner() {
             <input
               id="complete-address"
               type="text"
-              dir="auto"
               required
               value={addressText}
               onChange={(e) => setAddressText(e.target.value)}
               placeholder={t.addressPlaceholder}
-              className="glow-input w-full rounded-xl px-3.5 py-2.5 text-sm text-ink outline-none"
+              className="glow-input w-full rounded-xl px-3.5 py-2.5 text-start text-sm text-ink outline-none"
             />
           </div>
 
@@ -305,11 +304,10 @@ function CompleteProfileInner() {
             <input
               id="complete-notes"
               type="text"
-              dir="auto"
               value={deliveryNotes}
               onChange={(e) => setDeliveryNotes(e.target.value)}
               placeholder={t.deliveryNotesPlaceholder}
-              className="glow-input w-full rounded-xl px-3.5 py-2.5 text-sm text-ink outline-none"
+              className="glow-input w-full rounded-xl px-3.5 py-2.5 text-start text-sm text-ink outline-none"
             />
           </div>
 

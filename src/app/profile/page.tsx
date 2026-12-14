@@ -198,11 +198,10 @@ export default function ProfilePage() {
               <input
                 id="profile-name"
                 type="text"
-                dir="auto"
                 required
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
-                className="glow-input w-full rounded-xl py-2.5 pe-3.5 ps-10 text-sm text-ink outline-none"
+                className="glow-input w-full rounded-xl py-2.5 pe-3.5 ps-10 text-start text-sm text-ink outline-none"
               />
             </div>
           </div>
@@ -220,7 +219,9 @@ export default function ProfilePage() {
                 required
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
-                className="glow-input w-full rounded-xl py-2.5 pe-3.5 ps-10 font-mono text-sm text-ink outline-none"
+                className={`glow-input w-full rounded-xl py-2.5 font-mono text-sm text-ink outline-none ${
+                  locale === "ar" ? "pl-3.5 pr-10 text-right" : "pl-10 pr-3.5 text-left"
+                }`}
               />
             </div>
           </div>
@@ -264,11 +265,10 @@ export default function ProfilePage() {
               <input
                 id="profile-city"
                 type="text"
-                dir="auto"
                 value={city}
                 onChange={(e) => setCity(e.target.value)}
                 placeholder={t.cityPlaceholder}
-                className="glow-input w-full rounded-xl px-3.5 py-2.5 text-sm text-ink outline-none"
+                className="glow-input w-full rounded-xl px-3.5 py-2.5 text-start text-sm text-ink outline-none"
               />
             </div>
           </div>
@@ -280,11 +280,10 @@ export default function ProfilePage() {
             <input
               id="profile-address"
               type="text"
-              dir="auto"
               value={addressText}
               onChange={(e) => setAddressText(e.target.value)}
               placeholder={t.addressPlaceholder}
-              className="glow-input w-full rounded-xl px-3.5 py-2.5 text-sm text-ink outline-none"
+              className="glow-input w-full rounded-xl px-3.5 py-2.5 text-start text-sm text-ink outline-none"
             />
           </div>
 
@@ -295,11 +294,10 @@ export default function ProfilePage() {
             <input
               id="profile-notes"
               type="text"
-              dir="auto"
               value={deliveryNotes}
               onChange={(e) => setDeliveryNotes(e.target.value)}
               placeholder={t.deliveryNotesPlaceholder}
-              className="glow-input w-full rounded-xl px-3.5 py-2.5 text-sm text-ink outline-none"
+              className="glow-input w-full rounded-xl px-3.5 py-2.5 text-start text-sm text-ink outline-none"
             />
           </div>
 

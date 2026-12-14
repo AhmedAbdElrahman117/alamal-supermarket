@@ -222,7 +222,6 @@ export function GoogleMapsLocationPicker({
       <div className="flex flex-col gap-2 sm:flex-row">
         <input
           type="text"
-          dir="ltr"
           value={mapsInput}
           onChange={(e) => {
             setMapsInput(e.target.value);
@@ -230,7 +229,7 @@ export function GoogleMapsLocationPicker({
           }}
           placeholder={t.pasteGoogleMapsPlaceholder}
           aria-label={t.pasteGoogleMapsPlaceholder}
-          className="glow-input flex-1 rounded-xl px-3 py-2 text-xs text-ink outline-none"
+          className="glow-input flex-1 rounded-xl px-3 py-2 text-start text-xs text-ink outline-none"
         />
         <button
           type="button"

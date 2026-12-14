@@ -109,6 +109,10 @@ body {
   unicode-bidi: isolate;
 }
 
+[dir="rtl"] .ltr-isolate:not(.text-center) {
+  text-align: right;
+}
+
 /* Primary-color glowing hover cards & inputs matching the reference design system */
 .glow-card {
   background-color: var(--surface);

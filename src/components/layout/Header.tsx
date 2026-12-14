@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import logoImage from "../../../assets/logo.jpeg";
 import { useAuth, useCart, useFavorites, useLocale } from "@/providers/AppProviders";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { formatInteger } from "@/lib/i18n/formatters";
 import {
   MOTION_EASE,
@@ -39,6 +40,7 @@ export function Header() {
   const [mounted, setMounted] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
+  const [signOutDialogOpen, setSignOutDialogOpen] = useState(false);
   const [hoveredNav, setHoveredNav] = useState<string | null>(null);
   const profileMenuRef = useRef<HTMLDivElement | null>(null);
 
@@ -71,9 +73,6 @@ export function Header() {
     },
     { href: "/offers", label: t.navOffers, active: pathname.startsWith("/offers") },
     { href: "/about", label: t.navAbout, active: pathname === "/about" },
-    ...(isAuthenticated && isProfileComplete
-      ? [{ href: "/orders", label: t.navOrders, active: pathname.startsWith("/orders") }]
-      : []),
   ];
 
   const displayName =
@@ -356,7 +355,10 @@ export function Header() {
                     <button
                       type="button"
                       role="menuitem"
-                      onClick={() => void signOut()}
+                      onClick={() => {
+                        setProfileMenuOpen(false);
+                        setSignOutDialogOpen(true);
+                      }}
                       className="flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2.5 text-start text-sm font-medium text-danger transition hover:translate-x-0.5 hover:bg-danger-tint/40"
                     >
                       <LogOut className="h-4 w-4" aria-hidden="true" />
@@ -438,7 +440,10 @@ export function Header() {
                   </TransitionLink>
                   <button
                     type="button"
-                    onClick={() => void signOut()}
+                    onClick={() => {
+                      setMobileOpen(false);
+                      setSignOutDialogOpen(true);
+                    }}
                     className="cursor-pointer rounded-xl px-3 py-2.5 text-start text-sm font-semibold text-danger transition hover:bg-danger-tint/40"
                   >
                     {t.navLogout}
@@ -456,6 +461,20 @@ export function Header() {
           </motion.nav>
         )}
       </AnimatePresence>
+
+      <ConfirmDialog
+        open={signOutDialogOpen}
+        title={t.signOutConfirmTitle}
+        description={t.signOutConfirmBody}
+        confirmLabel={t.navLogout}
+        cancelLabel={t.cancel}
+        danger
+        onConfirm={() => {
+          setSignOutDialogOpen(false);
+          void signOut();
+        }}
+        onCancel={() => setSignOutDialogOpen(false)}
+      />
     </header>
   );
 }

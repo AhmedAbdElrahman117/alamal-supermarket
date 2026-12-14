@@ -40,6 +40,9 @@ export const DICTIONARIES = {
     navLogin: "Login",
     navProfile: "Profile",
     navLogout: "Sign Out",
+    signOutConfirmTitle: "Sign out of your account?",
+    signOutConfirmBody:
+      "You will need to sign in again to access checkout, your saved favorites, and your order history.",
     skipToContent: "Skip to main content",
 
     // Hero & Home
@@ -350,16 +353,19 @@ export const DICTIONARIES = {
     navLogin: "تسجيل الدخول",
     navProfile: "حسابي",
     navLogout: "تسجيل الخروج",
+    signOutConfirmTitle: "هل تريد تسجيل الخروج من حسابك؟",
+    signOutConfirmBody:
+      "ستحتاج لتسجيل الدخول مرة أخرى لإتمام الطلبات والوصول إلى المفضلة وسجل طلباتك.",
     skipToContent: "انتقل إلى المحتوى الرئيسي",
 
     // Hero & Home
     heroBadge: "توصيل سريع داخل مصر • مجاني للطلبات فوق 500 ج.م",
-    heroTitle: "مقاضي البيت المصري الطازجة، لباب بيتك بسرعة.",
+    heroTitle: "طلبات البيت الطازة، لحد باب بيتك بسرعة.",
     heroSubtitle:
-      "تسوّق جهينة والضحى والعروسة وريجينا وبرسيل والخضروات واللحوم الطازجة بأسعار السوبر ماركت اليومية — توصيل سريع لكل المحافظات.",
+      "تسوّق جهينة والضحى والعروسة وريجينا وبرسيل والخضروات واللحوم الطازجة بأسعار السوبر ماركت اليومية — توصيل سريع لأي مكان.",
     heroPrimaryCta: "تصفّح كل المنتجات",
     heroSecondaryCta: "عروض الفلاش اليوم",
-    statProductsLabel: "منتج مصري أصلي",
+    statProductsLabel: "منتج مصري",
     statAislesLabel: "فئات المنتجات",
     statFreeDeliveryValue: "500 ج.م",
     statFreeDeliveryLabel: "حد التوصيل المجاني",
@@ -603,7 +609,7 @@ export const DICTIONARIES = {
     aboutBadge: "من نحن • سوبر ماركت إلكتروني مصري",
     aboutHeroTitle: "عن الأمل ماركت",
     aboutHeroSubtitle:
-      "تأسس الأمل ماركت لخدمة كل بيت مصري يبحث عن مقاضي السوبر ماركت الطازجة بدون زحام أو طوابير كاشير أو أسعار مبالغ فيها. نوفر لك أشهر الماركات المصرية الموثوقة — من جهينة والضحى إلى العروسة وريجينا وبرسيل — حتى باب بيتك بأسعار واضحة بالجنيه المصري.",
+      "تأسس الأمل ماركت لخدمة كل بيت مصري يبحث عن طلبات السوبر ماركت الطازة بدون زحام أو طوابير كاشير أو أسعار مبالغ فيها. نوفر لك أشهر الماركات المصرية الموثوقة — من جهينة والضحى إلى العروسة وريجينا وبرسيل — حتى باب بيتك بأسعار واضحة بالجنيه المصري.",
     aboutMissionTitle: "رسالتنا",
     aboutMissionBody:
       "سواء كنت تجهز طلبات الأسبوع للمطبخ، أو تحتاج ألبان وخبز طازج للإفطار، أو منظفات للبيت، يجمع الأمل ماركت بين الأسعار العادلة، فحص الجودة والطزاجة، والتوصيل السريع في مختلف محافظات مصر.",

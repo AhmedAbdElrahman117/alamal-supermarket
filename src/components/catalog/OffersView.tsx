@@ -12,7 +12,6 @@ import { formatEgp, formatShortDate, interpolate } from "@/lib/i18n/formatters";
 import { useLocale } from "@/providers/AppProviders";
 import { useLiveDiscounts } from "@/providers/LiveDiscountsProvider";
 import {
-  MotionSection,
   MotionStaggerGrid,
   MotionStaggerItem,
   SPRING_SNAPPY,
@@ -123,16 +122,14 @@ export function OffersView({
       )}
 
       {discountedProducts.length > 0 && (
-        <MotionSection className="space-y-5">
+        <section className="space-y-5">
           <h2 className="font-display text-2xl font-bold text-ink">{t.featuredOffersTitle}</h2>
-          <MotionStaggerGrid className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {discountedProducts.map((product) => (
-              <MotionStaggerItem key={product.id}>
-                <ProductCard product={product} layout="grid" />
-              </MotionStaggerItem>
+              <ProductCard key={product.id} product={product} layout="grid" />
             ))}
-          </MotionStaggerGrid>
-        </MotionSection>
+          </div>
+        </section>
       )}
     </div>
   );

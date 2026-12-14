@@ -134,10 +134,10 @@ export function MotionSection({
 }: HTMLMotionProps<"section"> & { delay?: number }) {
   return (
     <motion.section
-      initial={{ opacity: 0, y: 16 }}
+      initial={{ opacity: 0, y: 14 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.12 }}
-      transition={{ duration: 0.38, delay, ease: MOTION_EASE }}
+      viewport={{ once: true, amount: "some" }}
+      transition={{ duration: 0.34, delay, ease: MOTION_EASE }}
       className={className}
       {...rest}
     >
@@ -156,7 +156,7 @@ export function MotionStaggerGrid({
       variants={staggerContainerVariants}
       initial="hidden"
       whileInView="visible"
-      viewport={{ once: true, amount: 0.06 }}
+      viewport={{ once: true, amount: "some" }}
       className={className}
       {...rest}
     >

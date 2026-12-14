@@ -422,12 +422,11 @@ export function ProductDetailClient({
 
             <textarea
               rows={3}
-              dir="auto"
               maxLength={1000}
               value={comment}
               onChange={(e) => setComment(e.target.value)}
               placeholder={t.reviewPlaceholder}
-              className="glow-input w-full rounded-xl p-3 text-sm text-ink outline-none"
+              className="glow-input w-full rounded-xl p-3 text-start text-sm text-ink outline-none"
             />
 
             {reviewError && (
